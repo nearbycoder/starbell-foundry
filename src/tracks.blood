@@ -1,0 +1,299 @@
+namespace sim
+
+pub fn arm_track(mut b: Ball, mode: u64, dir: f64) {
+    b.mode = mode
+    b.origin_x = b.x
+    b.origin_y = b.y
+    b.dir = dir
+    b.timer = 0.0
+    b.idle = 0.0
+    b.vx = 0.0
+    b.vy = 0.0
+}
+
+priv fn spring(mut t: Table, strength: f64, auto: bool, rescued: bool) {
+    if t.active != 0 || t.mode == 2 { return }
+    let skill = skill_pull(t) && !auto && !rescued
+    t.parked = 0
+    t.active = 1
+    t.balls[0] = Ball { mode: 2, power: strength }
+    t.pull = 0.0
+    t.wait = 0.0
+    t.skill = if skill { 1 } else { 0 }
+    if !rescued {
+        t.launches += 1
+        if trophy(t, 2) && t.mode != 1 { t.marks = 1 }
+        t.saves = 7.0 + 5.0 * rank(t, APRON)
+        if has(t, GATE) { t.post_time = 3.0 }
+        if auto && has(t, OILER) { stock(mut t, 5.0); let _pay = earn(mut t, 3.0, false) }
+    }
+    let primed = if trophy(t, 1) { 21.0 } else { 9.0 }
+    change_heat(mut t, primed + 25.0 * rank(t, PRIMER), 552.0, 790.0)
+    emit(mut t, EV_SHOOT, 552.0, 790.0, strength, t.skill)
+}
+
+pub fn orbit(mut t: Table, mut b: Ball, dir: f64) {
+    arm_track(mut b, 3, dir)
+    b.loops = 0
+    t.orbit_time = 4.2
+    emit(mut t, EV_MAGNET, b.x, b.y, dir, 0)
+}
+
+pub fn trap(mut t: Table, mut b: Ball, left: bool) {
+    let side = if left { 0u64 } else { 1u64 }
+    arm_track(mut b, 5 + side, sign_side(side))
+    t.catches += 1
+    if has(t, CATCH_TAP) { t.nudge = 0.0 }
+    emit(mut t, EV_CRADLE, b.x, b.y, 0.0, side)
+}
+
+pub fn guide_to(mut b: Ball, x: f64, y: f64, speed: f64, blend: f64) {
+    // Aim using ballistic time-of-flight. Keep some of the incoming English.
+    let time = bound((b.y - y) / (speed * 0.79), 0.19, 0.72)
+    let vx = (x - b.x) / time
+    let vy = (y - b.y) / time - 575.0 * time
+    b.vx = mix(b.vx, vx, blend)
+    b.vy = mix(b.vy, vy, blend)
+}
+
+priv fn strike_vector(t: Table, mut b: Ball, side: u64, leverage: f64, manual: bool, caught: bool) {
+    let dir = sign_side(side)
+    let speed = 1190.0 + 140.0 * leverage + 70.0 * rank(t, QUICK)
+    // A late shot crosses the field. An early one rides the near rail.
+    let aim = -0.38 + 0.92 * leverage
+    b.vx = dir * speed * aim + b.vx * 0.1
+    b.vy = -speed * (1.0 - aim * aim * 0.28)
+    let assist: f64 = if t.guide > 0 { 0.49 } else { 0.0 }
+    if caught { assist = 0.90 }
+    if !manual && has(t, GOVERNOR) { assist = 0.77 }
+    let target = if leverage < 0.45 { side } else { 1 - side }
+    let x = t.posts[target].x
+    let y = t.posts[target].y
+    if lit(t) {
+        x = CX
+        y = 145.0
+        if t.active > 1 && has(t, GUIDES) { assist = 0.97 }
+    }
+    if t.mode == 1 {
+        x = t.posts[note_id(t)].x
+        y = t.posts[note_id(t)].y
+        if t.guide > 0 { assist = 0.96 }
+    }
+    if assist > 0.0 { guide_to(mut b, x, y, speed, assist) }
+    b.mode = 1
+    b.flip_lock = 0.16
+    b.spin = -dir * 22.0
+    b.idle = 0.0
+}
+
+priv fn cradle_aim(time: f64) -> f64 { 0.51 + (time * 4.2).sin() * 0.35 }
+
+priv fn settle(mut b: Ball, side: u64, time: f64) {
+    let offset = lower(time * 13.0, 1.0)
+    b.x = mix(b.origin_x, axle(side) + 39.0 * b.dir, offset)
+    b.y = mix(b.origin_y, AXLE_Y - 49.0, offset)
+}
+
+// Return the real release vector for the etched aiming line. A preview must
+// neither pay out a shot nor advance the table or its random stream.
+@export("game_aim")
+pub fn game_aim(t: Table, index: u32, axis: u32) -> f64 {
+    if index >= 4 { return 0.0 }
+    let b = t.balls[index.to_u64()].clone()
+    if b.mode != 5 && b.mode != 6 { return 0.0 }
+    let side = b.mode - 5
+    let time = b.timer + DT
+    let angle = cradle_aim(time)
+    settle(mut b, side, time)
+    strike_vector(t, mut b, side, angle, true, true)
+    if axis == 0 { b.vx } else { b.vy }
+}
+
+priv fn bat_shot(mut t: Table, mut b: Ball, side: u64, leverage: f64, manual: bool, caught: bool) {
+    strike_vector(t, mut b, side, leverage, manual, caught)
+    let bonus = if manual { rank(t, M_FLIP) } else { 4.0 * rank(t, WAGES) }
+    if manual && leverage >= 0.75 && has(t, EDGE) { bonus += 9.0 }
+    if bonus > 0.0 {
+        let pay = earn(mut t, bonus, true)
+        emit(mut t, EV_PRIZE, b.x, b.y, pay, 0)
+    }
+    emit(mut t, EV_FLIP, b.x, b.y, leverage, side + 2)
+}
+
+pub fn enter_mold(mut t: Table, mut b: Ball) {
+    if hot(t) {
+        stay_hot(mut t, b.x, b.y)
+        b.mode = 1
+        b.x = CX
+        b.y = 213.0
+        b.vx = (random(mut t) - 0.5) * 1150.0
+        b.vy = 949.0
+        b.cool = 1.0
+    } else {
+        cash(mut t, b.x, b.y)
+        arm_track(mut b, 4, b.dir)
+        b.x = CX
+        b.y = 143.0
+    }
+}
+
+pub fn guiding(t: Table) -> bool {
+    if t.active == 0 || t.mode == 2 { return false }
+    if t.mode == 1 {
+        if t.call > 0 || t.beat > 0.0 || t.cue < 2.4 { return false }
+    } else if !lit(t) || t.forge_time > 0.0 { return false }
+    let free = false
+    for i in 0..4u64 {
+        let m = t.balls[i].mode
+        if m == 7 || m == 8 { return false }
+        if m == 1 || m == 5 || m == 6 { free = true }
+    }
+    free
+}
+
+pub fn guide_star(mut t: Table) -> u64 {
+    let concert = t.mode == 1
+    if !guiding(t) { return 0 }
+    for i in 0..4u64 {
+        let b = t.balls[i].clone()
+        if b.mode != 1 && b.mode != 5 && b.mode != 6 { continue }
+        let dir = if b.x > CX { 1.0 } else { -1.0 }
+        if concert {
+            b.aim = note_id(t)
+            t.call = 1
+            arm_track(mut b, 8, dir)
+        } else {
+            arm_track(mut b, 7, dir)
+        }
+        emit(mut t, EV_MAGNET, b.x, b.y, dir, 1)
+        t.balls[i] = b
+        return 1
+    }
+    0
+}
+
+pub fn shoot_track(mut t: Table, mut b: Ball) {
+    let u = b.timer / (0.84 - 0.23 * b.power)
+    if u <= 0.53 {
+        b.x = 552.0
+        b.y = mix(800.0, 230.0, u / 0.53)
+        return
+    }
+    let turn = 1.71 + b.power * 0.49
+    let a = lower(1.0, (u - 0.53) / 0.47) * turn
+    b.x = 293.0 + 259.0 * a.cos()
+    b.y = 230.0 - 163.0 * a.sin()
+    if u < 1.0 { return }
+    b.mode = 1
+    b.vx = -360.0 + 423.0 * b.power
+    b.vy = 475.0
+    b.spin = -16.0
+    b.orbit_lock = 0.72
+    if t.skill == 1 {
+        let amount = 6.0 + 12.0 * rank(t, SWEET)
+        let bonus = earn(mut t, amount, true)
+        if has(t, SWEET) && t.mode != 1 { t.marks = needed(t) }
+        emit(mut t, EV_SKILL, b.x, b.y, bonus, 0)
+        t.skill = 0
+    }
+    // Keep the opening short and guarantee a first strike without a tutorial.
+    if t.mode != 1 {
+        guide_to(mut b, t.posts[0].x, t.posts[0].y, 670.0, 0.92)
+        b.cool = 0.38
+    }
+}
+
+pub fn ride(mut t: Table, mut b: Ball) {
+    let u = b.timer / 1.14
+    if u < 0.22 {
+        let v = u / 0.22
+        b.x = mix(b.origin_x, CX - b.dir * 211.0, v)
+        b.y = mix(b.origin_y, 238.0, v) - 18.0 * (v * PI).sin()
+    } else if u <= 0.76 {
+        let a = PI * (u - 0.22) / 0.54
+        b.x = CX - b.dir * 211.0 * a.cos()
+        b.y = 238.0 - 169.0 * a.sin()
+    } else {
+        b.x = CX + b.dir * 211.0
+        b.y = 238.0 + (u - 0.76) * 660.0
+    }
+    if u < 1.0 { return }
+    t.orbits += 1
+    order(mut t, 3)
+    if drives(t, 3) { t.tension = 3 }
+    if trophy(t, 3) { stock(mut t, 18.0) }
+    let price_now = 8.0 + 10.0 * rank(t, FARE) + 5.0 * rank(t, M_ORBIT)
+    if drives(t, 3) { price_now *= 3.0 }
+    if has(t, SWITCHBACK) && t.orbits % 2 == 0 { price_now *= 2.0 }
+    if has(t, FARE) { stock(mut t, 2.0) }
+    if has(t, NET) { t.saves = upper(4.0, t.saves) }
+    if has(t, TURBINE) { t.nudge = 0.0 }
+    if has(t, AIRMAIL) && t.orbits % 3 == 0 { jackpot(mut t, b.x, b.y) }
+    let bonus = earn(mut t, price_now, true)
+    emit(mut t, EV_COIL, b.x, b.y, bonus, b.loops)
+    contract_event(mut t, 3)
+    if has(t, ECLIPSE) && ((t.held & 3) != 0 || drives(t, 3)) && b.loops == 0 {
+        arm_track(mut b, 3, -b.dir)
+        b.loops = 1
+        return
+    }
+    b.mode = 1
+    b.vx = -b.dir * 595.0
+    b.vy = -456.0
+    b.orbit_lock = 1.25
+    b.spin = b.dir * 24.0
+    if lit(t) && has(t, DROP_CHUTE) && t.mode != 1 {
+        arm_track(mut b, 7, b.dir)
+    }
+}
+
+pub fn follow_track(mut t: Table, mut b: Ball, dt: f64) {
+    b.timer += dt
+    match b.mode {
+        2 => shoot_track(mut t, mut b),
+        3 => ride(mut t, mut b),
+        4 => {
+            if b.timer > 0.58 {
+                b.mode = 1
+                b.y = 216.0
+                b.vx = if random(mut t) > 0.5 { 368.0 } else { -368.0 }
+                b.vy = 459.0
+                b.cool = 0.5
+            }
+        },
+        5 | 6 => {
+            let side = b.mode - 5
+            let time = b.timer
+            settle(mut b, side, time)
+            if (t.held & (1u64 << side)) == 0 || b.timer > 4.5 {
+                let angle = cradle_aim(b.timer)
+                bat_shot(mut t, mut b, side, angle, true, true)
+            }
+        },
+        7 | 8 => {
+            let to_bell = b.mode == 8
+            let x = if to_bell { t.posts[b.aim].x } else { CX }
+            let y = if to_bell { t.posts[b.aim].y } else { 143.0 }
+            let u = lower(1.0, b.timer / 0.54)
+            let v = u * u * (3.0 - 2.0 * u)
+            b.x = bound(mix(b.origin_x, x, v) - b.dir * 64.0 * (u * PI).sin(), 54.0, 498.0)
+            b.y = mix(b.origin_y, y, v)
+            if u >= 1.0 {
+                if !to_bell && lit(t) && t.forge_time <= 0.0 {
+                    enter_mold(mut t, mut b)
+                } else {
+                    if to_bell {
+                        t.call = 0
+                        concert_hit(mut t, b.aim)
+                    }
+                    b.mode = 1
+                    b.y += 57.0
+                    b.vx = -b.dir * 270.0
+                    b.vy = 426.0
+                    b.cool = 0.5
+                }
+            }
+        },
+        _ => {},
+    }
+}

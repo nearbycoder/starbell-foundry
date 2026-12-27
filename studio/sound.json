@@ -1,0 +1,307 @@
+{
+  "iona": {
+    "seconds": 39,
+    "caption": {
+      "description": "Dry isolated game character dialogue. Address an apprentice at work with crisp, practical warmth, a wink in the voice. Each line is a separate moment. Let the silences breathe. Lean forward in wonder on discovering the sound below. Confident and conspiratorial, light on the feet. Clean close studio mic, only the words.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.35,
+        "end": 4.4,
+        "text": "[inviting] Pull the spring. Let's see what kind of star we've caught."
+      },
+      {
+        "start": 5.2,
+        "end": 8.6,
+        "text": "[satisfied] Good strike! That's bronze in the tray."
+      },
+      {
+        "start": 9.5,
+        "end": 13.7,
+        "text": "[briskly] Fit the apprentice hammer. It'll work while you think."
+      },
+      {
+        "start": 14.5,
+        "end": 18.6,
+        "text": "[pleased] There's your first bell. Look at all those windows!"
+      },
+      {
+        "start": 19.6,
+        "end": 23.2,
+        "text": "[excited] Two stars! Keep them both in the air!"
+      },
+      {
+        "start": 24,
+        "end": 27.9,
+        "text": "[teasing] Careful, now. Hot metal has a long memory."
+      },
+      {
+        "start": 28.8,
+        "end": 33,
+        "text": "[puzzled, quietly] Wait. Our bells have stopped. Who's ringing back?"
+      },
+      {
+        "start": 33.9,
+        "end": 38.3,
+        "text": "[catching her breath in recognition] I know that tune. It's coming from under the floor."
+      }
+    ]
+  },
+  "orrin": {
+    "seconds": 29,
+    "caption": {
+      "description": "Dry, close-miked dialogue for a game. An exhausted worker reaching an old colleague for the first time in years. Grateful, deeply human, unhurried and tender, with real wonder dawning. Let the pauses breathe between separate lines. Only the words.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.35,
+        "end": 4.5,
+        "text": "[tentatively] Up there. Can you still hear us?"
+      },
+      {
+        "start": 5.3,
+        "end": 10.5,
+        "text": "[softly] It's the night shift. We've been holding up the sky."
+      },
+      {
+        "start": 11.4,
+        "end": 16.6,
+        "text": "[hopeful] Ring every bell you've made. We'll take it from there."
+      },
+      {
+        "start": 17.5,
+        "end": 22.9,
+        "text": "[in awe] Look at that. The sky remembers how to fly."
+      },
+      {
+        "start": 23.8,
+        "end": 28.4,
+        "text": "[with a smile] I think I'll walk home in the sun."
+      }
+    ]
+  },
+  "signals": {
+    "seconds": 39,
+    "caption": {
+      "description": "Clean dry game character dialogue for an apprentice at work. Warm and matter-of-fact with a wry smile, then real astonishment and happiness. Each line is a separate moment. A little space between separate lines. Dry close studio mic, only the words.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.4,
+        "end": 4.2,
+        "text": "[pleased] There! The hammer will mind the shop."
+      },
+      {
+        "start": 5,
+        "end": 9.2,
+        "text": "[chuckles] They said you couldn't teach a flipper to think."
+      },
+      {
+        "start": 10,
+        "end": 13.4,
+        "text": "[with relish] Jackpot! That's the good stuff."
+      },
+      {
+        "start": 14.4,
+        "end": 18.5,
+        "text": "[proud] Listen to them. All six bells, and every one yours."
+      },
+      {
+        "start": 19.5,
+        "end": 23.5,
+        "text": "[almost to herself] We forgot to send the morning shift."
+      },
+      {
+        "start": 24.5,
+        "end": 28.7,
+        "text": "[tenderly] We've got it from here. Go on home."
+      },
+      {
+        "start": 29.6,
+        "end": 33.7,
+        "text": "[brightly] Good morning, bellmaker. Shall we make a little noise?"
+      },
+      {
+        "start": 34.4,
+        "end": 38.5,
+        "text": "[playful] That spring's got another surprise in it."
+      }
+    ]
+  },
+  "opening": {
+    "seconds": 19.8,
+    "caption": {
+      "description": "A single natural, unbroken conversational read. Address one apprentice, warmly explaining something delightful with a wry smile. Consistent bright clear projection throughout at normal speaking volume, including the very first line and last word. No whispering or dramatic trailer voice. Clean dry close studio mic, just the voice.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 3.2,
+        "text": "[with a smile] This city forgot how to wake up."
+      },
+      {
+        "start": 3.8,
+        "end": 6.7,
+        "text": "So I built an alarm clock."
+      },
+      {
+        "start": 7.6,
+        "end": 9.2,
+        "text": "Mind the spring!"
+      },
+      {
+        "start": 10,
+        "end": 13.3,
+        "text": "Catch a star. Hammer the ore."
+      },
+      {
+        "start": 14.1,
+        "end": 18.9,
+        "text": "Let it cool in the mould, or play it hot."
+      }
+    ]
+  },
+  "trailer-a": {
+    "seconds": 20,
+    "caption": {
+      "description": "In character telling a story to one new apprentice, with crisp practical warmth. A delightfully wry, dramatic narration for a whimsical pinball game trailer. Keep it lively and conversational, make the pause before a joke count. Clean dry close studio recording, only the words.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 3.2,
+        "text": "[reflective] This city forgot how to wake up."
+      },
+      {
+        "start": 3.8,
+        "end": 6.7,
+        "text": "[dryly amused] So I built an alarm clock."
+      },
+      {
+        "start": 7.6,
+        "end": 9.2,
+        "text": "[a quick warning] Mind the spring!"
+      },
+      {
+        "start": 10,
+        "end": 13.3,
+        "text": "[excited] Catch a star. Hammer the ore."
+      },
+      {
+        "start": 14.1,
+        "end": 18.9,
+        "text": "[conspiratorial] Let it cool in the mould, or play it hot."
+      }
+    ]
+  },
+  "trailer-b": {
+    "seconds": 26,
+    "caption": {
+      "description": "In character telling a story to one new apprentice, with crisp practical warmth. A delightfully wry, dramatic narration for a whimsical pinball game trailer. Keep it lively and conversational, make the pause before a joke count. Clean dry close studio recording, only the words.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 4.3,
+        "text": "[briskly] Fit an apprentice hammer. Wind up the flippers."
+      },
+      {
+        "start": 5.1,
+        "end": 8,
+        "text": "[mischievous] And if one star isn't enough..."
+      },
+      {
+        "start": 9.4,
+        "end": 12.6,
+        "text": "[with pride] Cast a bell for every district."
+      },
+      {
+        "start": 13.5,
+        "end": 15.6,
+        "text": "[hushed] But listen."
+      },
+      {
+        "start": 16.4,
+        "end": 19.6,
+        "text": "[in wonder] Something down there is ringing back."
+      },
+      {
+        "start": 20.3,
+        "end": 22.7,
+        "text": "[confident] Starbell Foundry."
+      },
+      {
+        "start": 23.2,
+        "end": 25.7,
+        "text": "[warm smile] You're on the morning shift."
+      }
+    ]
+  },
+  "brass": {
+    "seconds": 12,
+    "caption": {
+      "description": "A studio foley effects library of four isolated bronze pinball bell strikes. At 0.2 seconds one clear punchy high small brass service bell ding, let it ring; at 3.2 seconds one hammer hits a solid anvil, a big full bright clank; at 6.2 seconds single clear medium bronze handbell with a lovely rich sustain; at 9.2 seconds one lower deep resonant bronze church bell toll. Let each decay into silence. Clean close mic, excellent crisp transients. No music, no speech, no background."
+    }
+  },
+  "mechanism": {
+    "seconds": 11,
+    "caption": {
+      "description": "Isolated dry studio foley library of the inside of a mechanical pinball machine, close detailed clicks and sharp low thunks with silent gaps. At 0.25 seconds a heavy solenoid flipper flips up with a single short sharp satisfying clack and releases at 1.1. At 2.5 a plunger spring pulls back, at 3.6 a rapid metal spring release and thunk. At 5 a steel ball rolls fast down a wooden slope, metallic rattling and bumps into a rubber bumper at 7. At 8.1 a large foundry hammer pounds twice then a little burst of steam. Separate events, no crowd, no speech, no music."
+    }
+  },
+  "quench": {
+    "seconds": 5,
+    "caption": {
+      "description": "One single close loud continuous metallic SIZZLE: a blacksmith plunges a red-hot length of iron into water and a vigorous burst of steam hisses loudly and bubbles furiously until fading out. Realistic professional sound effect, isolated, dry studio sound. Only the sound of steam."
+    }
+  },
+  "spring": {
+    "seconds": 4,
+    "caption": {
+      "description": "An isolated sound effect of winding up a very taut metal coil spring, creaking as it is pulled back and then releasing with a loud metallic springy twang. One clear sound close to the microphone."
+    }
+  },
+  "anvil": {
+    "seconds": 3,
+    "caption": {
+      "description": "One isolated hard hammer impact on a solid iron anvil. Metallic attack clang with a very short ringing decay. Punchy loud professional sound effect, close dry studio perspective."
+    }
+  },
+  "toll": {
+    "seconds": 8,
+    "caption": {
+      "description": "A single massive low bronze tower bell tolls once, strongly struck at the start. Immense resonant DONG sound with dark humming overtones, beautiful wavering decay. Authentic close field recording in a belfry. Only one big deep bell, isolated."
+    }
+  },
+  "foundry": {
+    "seconds": 88,
+    "seed": 82417,
+    "caption": {
+      "description": "Original instrumental score for a hand-painted magical Art Nouveau pinball game inside a sleeping city's bronze bell works. Jaunty and intimate, expertly recorded small live ensemble in 4/4 at 110 bpm. Warm pizzicato bass ostinato, lilting muted cornet, syncopated bass trombone answers, brushed snare, delicate hammered dulcimer and tuned little bronze bells. Playful clockwork pulse, a touch of wistfulness. Leave space for sound effects. A memorable original brass theme blooms, breaks down to instruments trading lines, returns more lively and lands cleanly on the home chord, tail fades. Wide warm natural acoustic studio recording. No singing, no vocalizations."
+    }
+  },
+  "sparks": {
+    "seconds": 93,
+    "caption": {
+      "description": "Original instrumental video game soundtrack. Exhilarating clockwork swing groove, 130 BPM, in a foundry at dawn. Tight lively syncopated tom-toms, crisp rim clicks and hissing brushwork start at once with a swaggering plucked upright bass line. Bold, luminous, exuberant brass section interlocking short punchy trombone and French horn phrases, nimble clarinet replies and tinkling celesta. Expressive playful contrasts, several lyrical variations of the tune. Clean punchy recording of an acoustic ensemble playing live in a studio. Coherent theme, instrumental only. Ends in a strong coordinated chord."
+    }
+  },
+  "sky": {
+    "seconds": 83,
+    "caption": {
+      "description": "Entirely instrumental lyrical orchestral score for the ending of a whimsical game in which an old city comes alive. Quiet wonder opening with glassy celesta and a gentle solo French horn, delicate bass pizzicato and a softly ticking frame drum. Flowing 6/8. Broad soaring brass and strings bloom into a grand radiant sunlit waltz with luminous orchestral bells, cymbals shimmering in the air. Return to a serene, perfectly resolved cadence and natural decay. Dynamic, emotional and memorable, beautifully recorded. No vocals or choir."
+    }
+  },
+  "overture": {
+    "seconds": 48,
+    "caption": {
+      "description": "Instrumental trailer music, exactly 48 seconds, an original kinetic miniature brass fanfare for an adventurous Art Nouveau pinball game. Begin immediately with dark pizzicato bass and a bold, curious solo horn call. Build a thrilling, tightly rhythmic momentum with syncopated live drums, clanging anvil and exuberant staccato brass chords in 4/4 at 120 bpm. At 24 seconds joyous soaring symphonic melody with shimmering tuned bells, bright climbing crescendo. At 44 seconds one triumphant, decisive final chord that rings out to silence. Polished modern orchestral production, exciting and playful with clarity and space. No voices."
+    }
+  }
+}

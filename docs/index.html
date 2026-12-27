@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b21">
+  <title>Starbell Foundry · A pinball adventure</title>
+  <meta name="description" content="Catch a molten star in the last bell foundry. Play pinball, fit 96 upgrades and build a machine that wakes a sleeping city. A free single-player browser game.">
+  <meta property="og:title" content="Starbell Foundry">
+  <meta property="og:description" content="Catch a star. Cast a bell. Wake the city. A free incremental pinball adventure.">
+  <meta property="og:url" content="https://nearbycoder.github.io/starbell-foundry/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://nearbycoder.github.io/starbell-foundry/art/aurora.webp">
+  <meta property="og:image:alt" content="A bellmaker guides a molten star across a pinball foundry at dawn.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://nearbycoder.github.io/starbell-foundry/">
+  <link rel="icon" href="art/starbell.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="art/aurora.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="fonts/cinzel.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/barlow-600.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <a href="#play" class="skip">Skip to play</a>
+  <header>
+    <div class="mast">
+      <a class="signature" href="#top"><img src="art/starbell.svg" alt="" width="39" height="39">Starbell Foundry</a>
+      <nav aria-label="Explore">
+        <a href="#cabinet">The cabinet</a>
+        <a href="#controls">Controls</a>
+        <a href="#credits">Credits</a>
+      </nav>
+      <button id="locker" aria-label="Chime lock" title="Chime lock" aria-haspopup="dialog">
+        <span data-icon="note" data-size="19"></span>
+        <span class="keyhole" data-icon="lock" data-size="14"></span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="top">
+      <div class="keyArt" role="img" aria-label="A bellmaker watches a molten star dart from an immense bronze bell onto a maze of pinball rails.">
+        <div class="emberCloud" aria-hidden="true"></div>
+      </div>
+      <div class="stage">
+        <div class="titleBlock">
+          <div class="sunMedallion" aria-hidden="true">
+            <i></i>
+            <svg viewBox="0 0 128 83" width="128" height="83" fill="none" stroke="currentColor">
+              <path d="M12 69a52 52 0 0 1 104 0M20 69a44 44 0 0 1 88 0M7 69h114M64 0v22M23 28l13 13m69-13L92 41M7 45l16 7m98-7-16 7M42 16l7 15m37-15-7 15"/>
+              <path d="M64 28l5 28 24 7-24 4-5 15-5-15-24-4 24-7Z" fill="currentColor"/>
+              <path d="M44 45l12 9-3 4zm40 0-12 9 3 4z" fill="currentColor"/>
+              <circle cx="64" cy="15" r="3" fill="currentColor"/>
+            </svg>
+            <i></i>
+          </div>
+          <h1 class="logotype"><span class="starbell">Starbell</span><span class="foundry">Foundry</span></h1>
+          <p class="tagline">Catch a star. Cast a bell. Wake the city.</p>
+          <p class="intro">The last bell foundry is a pinball machine.<br>Build it into an orchestra.</p>
+          <div class="actions">
+            <a href="play/" class="btn gold" id="play"><span data-icon="play" data-size="23"></span>Play now</a>
+            <button class="btn watch" data-open="film" aria-haspopup="dialog"><span class="ringPlay" data-icon="play" data-size="17"></span>Watch trailer</button>
+          </div>
+          <p class="finePrint">Free to play <i>✦</i> Single player <i>✦</i> Saves on this device</p>
+        </div>
+      </div>
+      <a class="seeMore" href="#cabinet"><span>Inside the cabinet</span><i data-icon="down" data-size="21"></i></a>
+    </section>
+    <section class="exhibit" id="cabinet">
+      <div class="skyline" aria-hidden="true"></div>
+      <div class="wrap showcase">
+        <div class="story">
+          <span class="eyebrow pretitle">On the morning shift</span>
+          <h2>The city forgot<br>how to wake up.</h2>
+          <p>Pull the spring. A molten star rattles through the rails. Three strikes on the bumpers light the casting mold. Pour the bronze now, or keep it hot and risk losing the pot.</p>
+          <p>Fit an apprentice hammer. Teach the flippers to work. With <strong>96 fittings</strong> across eight branches, you can build for precision, heat or a foundry that runs itself.</p>
+          <div class="voice">
+            <button id="listen" aria-label="Hear Iona speak" aria-pressed="false"><span class="face"></span><i data-icon="sound" data-size="17"></i></button>
+            <div>
+              <span>Iona · Forewoman</span>
+              <blockquote>“Pull the spring. Let’s see what kind of star we’ve caught.”</blockquote>
+            </div>
+          </div>
+        </div>
+        <div class="photographs" role="region" aria-label="Gameplay screenshots">
+          <button class="picture" id="expand" aria-label="Enlarge gameplay screenshot" aria-haspopup="dialog">
+            <img id="scene" src="media/low-quay.webp" alt="The Low Quay pinball table" width="1600" height="900" loading="lazy">
+            <span class="loupe" data-icon="external" data-size="20"></span>
+          </button>
+          <div class="slideIndex">
+            <button class="coin" data-step="-1" aria-label="Previous screenshot"><i data-icon="back" data-size="21"></i></button>
+            <span><b id="caption" aria-live="polite">Low Quay</b><span id="chapter">A first strike</span></span>
+            <button class="coin" data-step="1" aria-label="Next screenshot"><i data-icon="arrow" data-size="21"></i></button>
+          </div>
+          <div class="dashes" id="dashes"></div>
+        </div>
+      </div>
+    </section>
+    <section class="handbook" id="controls">
+      <div class="wrap book">
+        <div class="instructions">
+          <span class="eyebrow pretitle">Forewoman’s handbook</span>
+          <h2>Work the rails.</h2>
+          <div id="modes" class="selector" aria-label="Choose controls" role="group">
+            <button data-kind="pointer" aria-pressed="true">Touch & mouse</button>
+            <button data-kind="keyboard" aria-pressed="false">Keyboard</button>
+            <button data-kind="pad" aria-pressed="false">Controller</button>
+          </div>
+          <dl id="bindings" aria-live="polite">
+            <div><dt>Launch</dt><dd>Tap or hold Launch</dd></div>
+            <div><dt>Flip</dt><dd>Press either half of the table</dd></div>
+            <div><dt>Nudge</dt><dd>Tap Nudge</dd></div>
+          </dl>
+          <p class="small">Hold a flipper to catch a slow star. Release to shoot. The pause menu has aim assist, slower play, captions, reduced motion and light controls.</p>
+        </div>
+        <div class="belfry">
+          <div class="stamp" aria-hidden="true"><i></i><span data-icon="bell" data-size="42"></span><i></i></div>
+          <h2>Ring the six.</h2>
+          <p>Your first 205 ingots buy the Apprentice Hammer. It turns ore into more ingots, even while you plan. Every ingot counts toward the district order, including the ones you spend.</p>
+          <p>Hang a bell for each district. Every bell changes the cabinet. Finish the last shift to unlock remixed tables, permanent seals and free forge.</p>
+          <p class="small">Your progress stays in this browser. Export a copy from Saves & reset. Your machines earn at 25% speed for up to two hours away, or four with Long Shift.</p>
+          <a href="play/" class="btn gold"><span data-icon="launch" data-size="21"></span>Start a shift</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="credits">
+    <div class="wrap end">
+      <div>
+        <b>Starbell Foundry</b>
+        <p>By nearbycoder · Made with Blood and WebAssembly.</p>
+        <button class="footLink" data-open="cast" aria-haspopup="dialog">Credits & licenses</button>
+      </div>
+      <div class="support">
+        <a href="https://github.com/nearbycoder/starbell-foundry">Source code <i data-icon="external" data-size="16"></i></a>
+        <a class="btn" href="https://buymeacoffee.com/nearbycoder"><i data-icon="coffee" data-size="21"></i>Buy me a coffee</a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="film" aria-labelledby="filmTitle">
+    <div class="dialogHead"><h2 id="filmTitle">Starbell Foundry <small>Gameplay trailer</small></h2><button class="coin" data-close aria-label="Close trailer"><i data-icon="close"></i></button></div>
+    <video id="trailer" controls playsinline preload="none" poster="media/poster.jpg" aria-label="Narrated gameplay trailer">
+      <source src="media/starbell-720.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="media/starbell.vtt" default>
+    </video>
+    <div class="filmLinks"><a href="media/transcript.txt" target="_blank" rel="noopener">Read transcript</a><a href="media/starbell.mp4">Full HD trailer</a></div>
+  </dialog>
+  <dialog id="light" aria-labelledby="lightTitle">
+    <div class="dialogHead"><h2 id="lightTitle">Low Quay</h2><button class="coin" data-close aria-label="Close screenshot"><i data-icon="close"></i></button></div>
+    <img id="large" alt="">
+    <div class="slideIndex">
+      <button class="coin" data-step="-1" aria-label="Previous screenshot"><i data-icon="back" data-size="21"></i></button>
+      <b id="largeCaption" aria-live="polite"></b>
+      <button class="coin" data-step="1" aria-label="Next screenshot"><i data-icon="arrow" data-size="21"></i></button>
+    </div>
+  </dialog>
+  <dialog id="cast" aria-labelledby="castTitle">
+    <div class="dialogHead"><h2 id="castTitle">Credits</h2><button class="coin" data-close aria-label="Close credits"><i data-icon="close"></i></button></div>
+    <div class="copy">
+      <p><strong>Starbell Foundry</strong> is a game by nearbycoder, built with OpenAI Codex. The simulation is written in <a href="https://blood-lang.org/">Blood</a> and runs locally in WebAssembly.</p>
+      <p>Iona is the foundry forewoman. Orrin works the night shift. The cast voices, original instrumental score and sound effects were made with Sound. The illustrations were made with OpenAI ImageGen.</p>
+      <p>Cinzel by Natanael Gama and Barlow by Jeremy Tribby are distributed under the SIL Open Font License.</p>
+      <p>Code is MIT licensed. Original media is available under CC BY 4.0 wherever rights apply.</p>
+      <a href="https://github.com/nearbycoder/starbell-foundry/blob/main/CREDITS.md">Full credits and license details</a>
+    </div>
+  </dialog>
+  <dialog id="chime" aria-labelledby="chimeTitle">
+    <div class="dialogHead"><h2 id="chimeTitle">The chime lock</h2><button class="coin" data-close aria-label="Close lock"><i data-icon="close"></i></button></div>
+    <div class="copy">
+      <div class="wheels" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p>Three little tumblers keep Iona’s locker shut. Play back each pattern to turn a wheel.</p>
+      <div id="keys">
+        <button data-tooth="1"><span class="note sun"></span>Sun</button>
+        <button data-tooth="2"><span class="note moon"></span>Moon</button>
+        <button data-tooth="3"><span class="note star"></span>Star</button>
+      </div>
+      <p id="heard" role="status">Choose Listen to begin. The pattern is also shown in words.</p>
+      <div class="chimeActions">
+        <button class="btn gold" id="peal">Listen</button>
+        <button id="lockSound" class="coin" aria-label="Mute chimes"><i data-icon="sound" data-size="21"></i></button>
+      </div>
+      <div id="reward" hidden>
+        <p>Midnight enamel unlocked. Change the finish in game settings.</p>
+        <a href="play/" class="btn gold">Play in midnight blue</a>
+      </div>
+    </div>
+  </dialog>
+  <audio preload="none" id="iona" src="audio/welcome.mp3"></audio>
+  <script type="module" src="home.js"></script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+namespace sim
+
+// Narrow fixtures isolate the effects from their prices. The Node tests also
+// earn, buy and save all of these parts through the real wasm entry points.
+test "hammer, dies, cam and anvil share the stroke counter" {
+    let t = Table { ore: 30.0 }
+    workshop(mut t, 3.0, false)
+    assert t.ingots == 0.0
+    t.parts[APPRENTICE] = 1
+    workshop(mut t, 2.999, false)
+    assert t.strikes == 0
+    workshop(mut t, 0.001, false)
+    assert t.ingots == 3.0 && t.ore == 28.0
+    t.parts[TWIN_DIE] = 1
+    t.parts[BACKBEAT] = 1
+    workshop(mut t, 9.0, false)
+    assert t.ingots == 26.0 && t.ore == 16.0 && t.strikes == 4
+    t.parts[BLAST_WHEEL] = 1
+    t.parts[RING_DIE] = 1
+    t.chain = 4
+    workshop(mut t, 2.0, false)
+    assert t.ingots == 37.0 && t.strikes == 5
+    t.parts[ALLOY] = 1
+    t.bells = 5
+    assert hammer_yield(t, 4.0, 5) == 22.0
+    t.parts[M_FORGE] = 10
+    t.parts[M_AUTO] = 4
+    assert hammer_yield(t, 4.0, 8) == 70.0
+}
+
+test "extra metal, return slings, echo and mechanical bellows" {
+    let t = Table { active: 1 }
+    let b = Ball { mode: 1 }
+    t.parts[APPRENTICE] = 1
+    t.parts[FILED_FACE] = 1
+    t.parts[VEIN] = 1
+    t.parts[ECHO_DIE] = 1
+    t.parts[BELLOWS] = 1
+    bump(mut t, 0, 0.0, 0.0)
+    assert t.ore == 4.0 && t.ingots == 3.0 && t.heat == 12.0
+    sling(mut t, mut b, 165.0, 629.0)
+    assert t.ore == 7.0
+    bump(mut t, 1, 0.0, 0.0)
+    bump(mut t, 1, 0.0, 0.0)
+    assert t.ore == 13.0 && t.strikes == 1 && t.heat == 41.0
+    t.parts[HEART] = 1
+    assert strike_value(t, 2) == 3.0
+    cash(mut t, 0.0, 0.0)
+    assert strike_value(t, 2) == 6.0
+    bump(mut t, 2, 0.0, 0.0)
+    assert t.ore == 23.0
+}
+
+test "offline feeder order, boiler and ghost wages are frame independent" {
+    let t = Table { active: 1 }
+    t.parts[APPRENTICE] = 1
+    t.parts[SIEVE] = 1
+    t.parts[SCOOP] = 1
+    t.parts[GHOST] = 1
+    t.parts[BOILER] = 1
+    workshop(mut t, 1.0, false)
+    assert t.ore == 3.0 && t.ingots == 5.0
+    workshop(mut t, 11.0, false)
+    assert t.strikes == 4 && t.ore == 40.0 && t.ingots == 72.0
+    assert t.pot == 12.0
+    assert game_offline(mut t, 86400.0) == 7200.0
+    assert t.strikes == 604 && t.pot == 12.0
+    t.parts[LONG_SHIFT] = 1
+    assert game_offline(mut t, 86400.0) == 14400.0
+    assert t.strikes == 1804 && t.ingots == 32472.0
+}
+
+test "furnace primer, teeth, duct, white heat and damper" {
+    let t = Table {}
+    t.parts[PRIMER] = 1
+    t.parts[FIREBRICK] = 1
+    t.parts[GLOW] = 1
+    t.parts[DAMPER] = 1
+    t.parts[RED_GATE] = 1
+    assert game_action(mut t, 8, 0, 1) == 1
+    spring(mut t, 0.7, false, false)
+    assert t.heat == 34.0
+    bump(mut t, 0, 120.0, 210.0)
+    assert t.heat == 79.0 && t.pot == 12.0
+    assert strike_value(t, 0) == 4.0
+    update_chain(mut t, 1.0)
+    assert (t.heat - 76.6).abs() < 0.0001
+    t.parts[M_FIRE] = 5
+    assert strike_value(t, 0) > 6.39
+    t.parts[SPARK_TAP] = 1
+    bump(mut t, 0, 120.0, 210.0)
+    assert t.stars == 3 && t.ingots == 16.0
+}
+
+test "flare and sunspot split, pressure tap, firebed and crown" {
+    let t = Table { active: 1, heat: 88.0 }
+    t.balls[0] = Ball { mode: 1, x: 144.0, y: 340.0 }
+    t.parts[FLARE] = 1
+    t.parts[SUNSPOT] = 1
+    change_heat(mut t, 12.0, 150.0, 300.0)
+    assert t.heat == 50.0 && t.surge == 4.0
+    assert t.ingots == 20.0 && t.active == 2 && t.splits == 1
+    t.parts[VENT] = 1
+    t.parts[FIREBED] = 1
+    assert nudge(mut t, -1.0) == 1
+    assert t.heat == 30.0 && t.pot == 10.0
+    drain(mut t, 1)
+    drain(mut t, 0)
+    assert t.heat == 15.0 && t.active == 0
+    t.parts[CROWN] = 1
+    spring(mut t, 0.5, false, false)
+    update_chain(mut t, 0.4)
+    assert t.heat == 50.0
+}
+
+test "banked pot, ore dividend, long fire, bloom and hot risk" {
+    let t = Table { pot: 85.0, ore: 50.0 }
+    t.parts[BLUE_SAND] = 1
+    t.parts[BELL_LIP] = 1
+    t.parts[MINT] = 1
+    t.parts[BLOOM] = 1
+    assert mouth(t) == 81.0
+    assert (casting_price(t) - 148.5).abs() < 0.0001
+    t.parts[LONG_FIRE] = 1
+    t.fired = 5
+    assert casting_price(t) == 286.0
+    t.parts[M_BANK] = 5
+    assert casting_price(t) == 352.0
+    cash(mut t, 0.0, 0.0)
+    assert t.jackpots == 1 && t.fired == 0 && t.pot == 21.25
+}
+
+test "cool route, shallow mold, triplet, quench, rush and chain shield" {
+    let t = Table { active: 1, chain: 5, chain_time: 0.1, pot: 10.0, pours: 2 }
+    t.parts[SHALLOW] = 1
+    t.parts[CHUTE] = 1
+    t.parts[QUENCH] = 1
+    t.parts[TRIPLET] = 1
+    t.parts[MINT_RUN] = 1
+    t.parts[HUSH] = 1
+    t.marks = 2
+    assert lit(t)
+    let b = Ball { mode: 1, x: 106.0, y: 720.0, vy: 50.0 }
+    lanes(mut t, mut b)
+    assert t.pours == 3 && t.poured == 2 && t.ingots == 46.0
+    assert t.post_time == 6.0 && t.surge == 5.0 && t.shield == 1
+    update_chain(mut t, 0.11)
+    assert t.chain == 5 && t.shield == 0
+    update_chain(mut t, 3.1)
+    assert t.chain == 0
+}
+
+test "lodestar calls a star, clerk and last ladle settle drains" {
+    let t = Table { active: 1, marks: 3, pot: 100.0 }
+    t.balls[0] = Ball { mode: 1, x: 162.0, y: 522.0 }
+    t.parts[BEACON] = 1
+    update_chain(mut t, 4.9)
+    assert t.balls[0].mode == 1
+    update_chain(mut t, 0.1)
+    assert t.balls[0].mode == 7
+    t.parts[CLERK] = 1
+    drain(mut t, 0)
+    assert t.ingots == 45.0 && t.pours == 0
+    t.active = 1
+    t.pot = 100.0
+    t.marks = 3
+    t.parts[INSURANCE] = 1
+    drain(mut t, 0)
+    assert t.ingots == 151.0 && t.pours == 1
+}
+
+test "winder, oiler, auto-flippers, governor, clutch and wages" {
+    let t = Table {}
+    configure(mut t)
+    t.parts[WINDER] = 1
+    t.parts[OILER] = 1
+    t.parts[PAWLS] = 1
+    t.parts[GOVERNOR] = 1
+    t.parts[CLUTCH] = 1
+    t.parts[WAGES] = 1
+    controls(mut t, 0, 1.49)
+    assert t.active == 0
+    controls(mut t, 0, 0.02)
+    assert t.active == 1 && t.ore == 5.0 && t.ingots == 3.0
+    t.active = 2
+    t.balls[0] = Ball { mode: 1, x: 257.0, y: 781.0, vy: 620.0 }
+    controls(mut t, 0, DT)
+    assert t.angles[0] > 0.0 && t.pulse[0] > 0.0 && t.ai_cool[0] == 0.17
+    let b = Ball { mode: 1, x: 190.0, y: 760.0 }
+    bat_shot(mut t, mut b, 0, 0.5, false, false)
+    assert b.vy < -700.0 && t.ingots == 7.0
+    assert game_action(mut t, 4, 0, 0) == 1
+    t.angles[0] = 0.0
+    t.pulse[0] = 0.0
+    t.ai_cool[0] = 0.0
+    controls(mut t, 0, DT)
+    assert t.angles[0] == 0.0 && t.pulse[0] == 0.0
+}
+
+test "automatic safety shunt and alternating pour valve" {
+    let t = Table { active: 1 }
+    t.parts[SHUNT] = 1
+    t.parts[ROUTER] = 1
+    t.balls[0] = Ball { mode: 1, x: 267.0, y: 800.0, vy: 173.0 }
+    controls(mut t, 0, DT)
+    assert t.nudge > 3.0 && t.balls[0].vy < 0.0
+    assert game_action(mut t, 3, 2, 0) == 1
+    assert hot(t)
+    let b = t.balls[0].clone()
+    enter_mold(mut t, mut b)
+    assert !hot(t) && t.fired == 1 && t.forge_time > 3.0
+    enter_mold(mut t, mut b)
+    assert hot(t) && t.fired == 0 && t.pours == 1
+}
+
+test "lob via magnet and via nudge, winding, gyro, induction, polarity" {
+    let t = Table { active: 1 }
+    configure(mut t)
+    t.parts[MAGNET] = 1
+    t.parts[WINDING] = 1
+    t.parts[GYRO] = 1
+    t.parts[SKYHOOK] = 1
+    t.parts[INDUCTION] = 1
+    t.parts[POLARITY] = 1
+    assert game_action(mut t, 8, 0, 2) == 0
+    t.active = 0
+    assert game_action(mut t, 8, 0, 2) == 1
+    t.active = 1
+    let b = Ball { mode: 1, x: 150.0, y: 345.0 }
+    bounce_posts(mut t, mut b, DT)
+    assert b.vy < 0.0
+    b.y = 310.0
+    bounce_posts(mut t, mut b, DT)
+    assert b.mode == 3 && t.orbit_time == 4.2
+    // Induction fires even if the ball has struck an unrigged post.
+    bump(mut t, 1, 400.0, 245.0)
+    assert (t.orbit_time - 3.2).abs() < 0.0001
+    t.orbit_time = 0.0
+    t.balls[0] = Ball { mode: 1, x: 235.0, y: 485.0 }
+    assert nudge(mut t, 1.0) == 1
+    assert t.balls[0].mode == 3 && (t.nudge - 1.8).abs() < 0.0001
+    assert (skill_width(t) - 0.58).abs() < 0.0001
+}
+
+test "orbit fare, switchback, airmail, eclipse, chute, sky net and water wheel" {
+    let t = Table { active: 1, held: 1, nudge: 3.0, marks: 3 }
+    t.parts[FARE] = 1
+    t.parts[SWITCHBACK] = 1
+    t.parts[AIRMAIL] = 1
+    t.parts[ECLIPSE] = 1
+    t.parts[DROP_CHUTE] = 1
+    t.parts[NET] = 1
+    t.parts[TURBINE] = 1
+    t.parts[M_ORBIT] = 2
+    let b = Ball { mode: 3, timer: 1.15, x: 222.0, y: 482.0 }
+    ride(mut t, mut b)
+    assert t.ore == 2.0 && t.ingots == 28.0 && t.orbits == 1
+    assert b.mode == 3 && b.loops == 1 && t.saves == 4.0 && t.nudge == 0.0
+    b.timer = 1.15
+    ride(mut t, mut b)
+    assert t.ore == 4.0 && t.ingots == 84.0 && t.orbits == 2
+    assert b.mode == 7
+    b.mode = 3
+    b.timer = 1.15
+    ride(mut t, mut b)
+    assert t.jackpots == 1
+}
+
+test "splitter socket, multiball, clutch, pair wages, duet and rattle" {
+    let t = Table { active: 1, nudge: 2.3 }
+    t.balls[0] = Ball { mode: 1, x: 242.0, y: 395.0 }
+    t.parts[TWO_FORK] = 1
+    t.parts[PRISM] = 1
+    t.parts[TWIN_SAVE] = 1
+    t.parts[DUET] = 1
+    t.parts[SPLINTER] = 1
+    t.parts[CLUTCH] = 1
+    t.parts[RATTLE] = 1
+    t.parts[KISS] = 1
+    assert game_action(mut t, 8, 2, 3) == 0
+    t.active = 0
+    assert game_action(mut t, 8, 2, 3) == 1
+    t.active = 1
+    assert split_goal(t) == 10
+    bump(mut t, 2, 232.0, 427.0)
+    assert t.stars == 4
+    let b = Ball { mode: 1 }
+    sling(mut t, mut b, 124.0, 620.0)
+    assert t.stars == 5
+    charge(mut t, 5)
+    update_chain(mut t, DT)
+    assert t.stars == 0 && t.active == 2 && t.saves == 6.0 && t.nudge == 0.0
+    assert strike_value(t, 1) == 4.0
+    t.parts[M_DUET] = 5
+    assert strike_value(t, 1) == 5.0
+    bump(mut t, 0, 145.0, 275.0)
+    assert t.ore == 11.0
+    t.balls[1] = Ball { mode: 1, x: 265.0, y: 395.0, vx: -200.0 }
+    let before = t.ingots
+    collide_pair(mut t, 0, 1)
+    assert t.ingots == before + 12.0 && t.combo_lock == 0.5
+}
+
+test "trident, quartet, twin nest, flood choir and guiding thread" {
+    let t = Table { active: 1, pours: 1 }
+    configure(mut t)
+    t.balls[0] = Ball { mode: 1, x: 90.0, y: 725.0 }
+    t.parts[NEST] = 1
+    t.parts[TRIDENT] = 1
+    t.parts[CHORUS] = 1
+    t.parts[GUIDES] = 1
+    assert capacity(t) == 3
+    t.parts[QUARTET] = 1
+    assert capacity(t) == 4
+    cash(mut t, 0.0, 0.0)
+    assert t.active == 2
+    split(mut t, CX, 130.0, true)
+    assert t.active == 4
+    t.marks = 3
+    let b = t.balls[0].clone()
+    bat_shot(mut t, mut b, 0, 0.2, true, false)
+    assert b.vx > 200.0
+    cash(mut t, 0.0, 0.0)
+    assert t.jackpots == 1
+}
+
+test "extended bats, snap coils, velvet cradle, catch spring and edge" {
+    let t = Table { nudge: 3.0, active: 1 }
+    configure(mut t)
+    t.parts[LONG_BATS] = 1
+    t.parts[QUICK] = 1
+    t.parts[VELVET] = 1
+    t.parts[CATCH_TAP] = 1
+    t.parts[EDGE] = 1
+    t.parts[M_FLIP] = 2
+    assert flip_length(t) == 106.0
+    controls(mut t, 1, 0.05)
+    assert t.angles[0] > 0.93
+    controls(mut t, 1, 0.06)
+    let b = Ball { mode: 1, x: 197.0, y: 735.0, vy: 928.0 }
+    paddle(mut t, mut b, 0)
+    assert b.mode == 5 && t.nudge == 0.0 && t.catches == 1
+    t.held = 0
+    follow_track(mut t, mut b, 0.34)
+    assert b.mode == 1 && b.vy < -950.0 && t.ingots == 11.0
+}
+
+test "gold notch, apron, piston, pendulum, kicker and last chance" {
+    let t = Table { pull: 0.67 }
+    configure(mut t)
+    t.parts[APRON] = 1
+    t.parts[GATE] = 1
+    t.parts[PENDULUM] = 1
+    t.parts[KICKER] = 1
+    t.parts[SWEET] = 1
+    t.parts[LAST_CHANCE] = 1
+    spring(mut t, 0.67, false, false)
+    assert t.saves == 12.0 && t.post_time == 3.0
+    let b = t.balls[0].clone()
+    b.timer = 1.0
+    shoot_track(mut t, mut b)
+    assert t.ingots == 18.0 && lit(t)
+    b = Ball { mode: 1, x: CX, y: 688.0, vy: 240.0 }
+    roll(mut t, mut b, DT)
+    assert b.y > 688.7 && b.y < 688.9
+    b = Ball { mode: 1, x: 426.0, y: 720.0, vy: 240.0 }
+    lanes(mut t, mut b)
+    assert b.vy < -900.0 && t.ingots == 23.0
+    t.chain = 6
+    t.saves = 0.0
+    drain(mut t, 0)
+    assert t.active == 1 && t.chain == 0 && t.rescues == 1
+}
+
+test "switching targets, pendulum chime, perfect fourth, long breath and triad" {
+    let t = Table {}
+    t.parts[TWO_TONE] = 1
+    t.parts[PENDANT] = 1
+    t.parts[FOURTH] = 1
+    t.parts[BREATH] = 1
+    t.parts[TRIAD] = 1
+    bump(mut t, 0, 100.0, 211.0)
+    assert t.chain_time == 5.0 && t.pot == 5.0
+    bump(mut t, 1, 411.0, 242.0)
+    assert t.pot == 20.0 && t.ingots == 6.0
+    bump(mut t, 2, 317.0, 348.0)
+    assert t.runes == 0 && t.ingots == 34.0
+    bump(mut t, 2, 317.0, 348.0)
+    assert t.ingots == 44.0
+}
+
+test "beater, vault, lightning, sustain, overtone and grand peal" {
+    let t = Table { active: 1, orbit_time: 3.0 }
+    t.balls[0] = Ball { mode: 1 }
+    t.parts[BEATER] = 1
+    t.parts[VAULT] = 1
+    t.parts[LIGHTNING] = 1
+    t.parts[SUSTAIN] = 1
+    t.parts[OVERTONE] = 1
+    t.parts[GRAND] = 1
+    bump(mut t, 0, 100.0, 211.0)
+    assert t.vault == 2.0 && t.lane != 0 && t.ingots == 6.0
+    t.bells = 5
+    t.parts[M_BELL] = 2
+    jackpot(mut t, 140.0, 145.0)
+    assert t.surge == 5.0 && t.orbit_time == 0.0
+    assert t.ingots == 265.0 && (t.vault - 28.29).abs() < 0.001
+    t.chain = 11
+    bump(mut t, 2, 210.0, 277.0)
+    assert t.jackpots == 2 && t.active == 2 && t.splits == 1
+}
+
+test "four drives change pours, splits, hammer and orbit rewards" {
+    let t = Table { active: 1, bells: 3, district: 3, bank_run: 2 }
+    t.balls[0] = Ball { mode: 1 }
+    let usual = casting_price(t)
+    assert usual == 238.0
+    t.ripe_time = 1.8
+    assert casting_price(t) == 70.0
+    cash(mut t, 0.0, 0.0)
+    assert t.post_time == 7.0 && t.stars == 5 && t.bank_run == 0
+    t.drive = 1
+    t.saves = 8.0
+    stay_hot(mut t, 0.0, 0.0)
+    assert t.active == 2 && t.saves == 0.0
+    t.drive = 2
+    t.parts[APPRENTICE] = 1
+    t.ore = 40.0
+    let before = t.ingots
+    workshop(mut t, 12.0, false)
+    assert t.tension == 4 && t.ingots == before + 52.0
+    let b = Ball { mode: 1, x: 106.0, y: 710.0, vy: 120.0 }
+    lanes(mut t, mut b)
+    assert b.mode == 3 && t.tension == 0
+    t.drive = 3
+    b.timer = 1.15
+    let when = t.ingots
+    ride(mut t, mut b)
+    assert t.ingots == when + 49.0 && t.tension == 3
+}
+
+test "a seal follows its bellmaker into a subsequent campaign" {
+    let t = Table { won: 1, mode: 3, bells: 6, remix: 1, race_time: 24.0 }
+    assert remixed(t)
+    let expected = casting_price(t)
+    for _i in 0..contract_goal(t) { contract_event(mut t, 0) }
+    assert trophy(t, 0) && t.records[0] == 24.0
+    assert casting_price(t) > expected
+    assert new_campaign(mut t) == 1
+    assert t.encore == 1 && t.medals == 1 && t.ingots == 0.0 && t.records[0] == 24.0
+}
+
+test "spring displacement sets exact power without changing tap and hold" {
+    let t = Table {}
+    chassis(mut t)
+    configure(mut t)
+    controls(mut t, (308u64 << 5) | 4, DT)
+    assert (t.pull - 0.308).abs() < 0.00001
+    controls(mut t, (680u64 << 5) | 4, DT)
+    controls(mut t, (680u64 << 5) | 4, DT)
+    assert skill_pull(t) && t.held == 4
+    controls(mut t, 0, DT)
+    assert t.active == 1 && t.skill == 1
+    assert (t.balls[0].power - 0.68).abs() < 0.00001
+    clear_balls(mut t)
+    controls(mut t, 4, DT)
+    controls(mut t, 0, DT)
+    assert t.balls[0].power == 0.28
+}
+
+test "cradle preview agrees with the next shot and never awards anything" {
+    let t = Table { active: 1, guide: 1 }
+    chassis(mut t)
+    configure(mut t)
+    for side in 0..2u64 {
+        for n in 0..48u64 {
+            let b = Ball { mode: 5 + side, dir: sign_side(side), timer: n.to_f64() * 0.078, origin_x: 154.0, origin_y: 700.0 }
+            t.balls[0] = b
+            t.held = 0
+            let events = t.serial
+            let vx = game_aim(t, 0, 0)
+            let vy = game_aim(t, 0, 1)
+            assert t.serial == events && t.balls[0].mode == 5 + side
+            let shot = t.balls[0].clone()
+            follow_track(mut t, mut shot, DT)
+            assert shot.mode == 1 && shot.vx == vx && shot.vy == vy
+        }
+    }
+    assert game_aim(t, 8, 1) == 0.0
+}

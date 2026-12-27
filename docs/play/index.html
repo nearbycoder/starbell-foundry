@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071e21">
+  <title>Play Starbell Foundry</title>
+  <meta name="description" content="Strike bronze, rig a pinball foundry and cast six bells to wake a sleeping city. Play free in your browser.">
+  <link rel="icon" href="../art/starbell.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="panels.css">
+</head>
+<body>
+  <div class="room" aria-hidden="true"><div class="steam"></div><div id="fireflies"></div></div>
+  <main id="game" aria-label="Starbell Foundry" tabindex="-1">
+    <div class="rail-west">
+      <a class="logotype" href="../" aria-description="Game home"></a>
+      <div class="points">
+        <span class="eyebrow ruled">Score</span>
+        <output id="score">000,000</output>
+        <div id="scoreInfo" class="fine">Ball 1 · 0 bells</div>
+      </div>
+      <section class="order enamel" aria-label="Current shift">
+        <button id="log" data-do="log" class="order-title" aria-description="Open the shift log">
+          <span class="eyebrow" id="shift">District I</span>
+          <strong id="district">Low Quay</strong>
+          <span id="peal" aria-hidden="true"></span>
+        </button>
+        <div class="job" id="targets">
+          <div class="target">
+            <div><span id="objective">Forge ingots</span><b id="total">0 / 1,280</b></div>
+            <progress id="forged" aria-label="Bronze forged" max="1" value="0"></progress>
+          </div>
+          <div class="target">
+            <div><span id="orderName">Cool pours</span><b id="count">0 / 4</b></div>
+            <progress id="orders" aria-label="Commission filled" max="1" value="0"></progress>
+          </div>
+          <div id="pourExtra" class="fine" hidden></div>
+          <p id="goalHint"></p>
+        </div>
+        <button class="btn gold" id="cast" data-do="cast" hidden>Cast the bell</button>
+      </section>
+      <button id="coach" data-do="log" aria-description="Open the shift log">
+        <span class="portrait" id="speaker"></span>
+        <span class="bubble"><span class="eyebrow" id="speakerName">Iona · Forewoman</span><span id="message">Pull the spring. Let’s see what kind of star we’ve caught.</span></span>
+      </button>
+    </div>
+    <section id="cabinet" aria-label="Playfield">
+      <canvas id="table" width="600" height="960" aria-label="Pinball table. Press and release Space to launch. Flip with the left and right arrows. Nudge with the up arrow. Press H for help.">This game needs HTML canvas and WebAssembly.</canvas>
+      <div class="touch-zones" aria-hidden="true">
+        <span data-key="left"></span>
+        <span data-key="right"></span>
+        <span data-key="main"></span>
+      </div>
+      <div class="bats">
+        <button class="flipper left" data-key="left" aria-label="Flip left" aria-keyshortcuts="ArrowLeft A"><i data-icon="flip"></i><span>Flip</span><kbd aria-hidden="true" data-hint="left">←</kbd></button>
+        <button class="flipper center" data-key="nudge" aria-label="Nudge table"><i data-icon="nudge"></i><span>Nudge</span><kbd aria-hidden="true" data-hint="nudge">↑</kbd></button>
+        <button class="flipper right" data-key="right" aria-label="Flip right" aria-keyshortcuts="ArrowRight D"><i data-icon="flip"></i><span>Flip</span><kbd aria-hidden="true" data-hint="right">→</kbd></button>
+      </div>
+    </section>
+    <div class="rail-east">
+      <nav class="tools" aria-label="Cabinet tools">
+        <button class="coin" id="mute" data-do="mute" aria-label="Mute sound"><i data-icon="sound"></i></button>
+        <button class="coin" data-do="help" aria-label="How to play"><i data-icon="help"></i></button>
+        <button class="coin" data-do="pause" id="pause" aria-label="Pause and menu"><i data-icon="pause"></i></button>
+      </nav>
+      <section class="workbench enamel" aria-label="Foundry workshop">
+        <button class="funds" data-do="shop" aria-description="Browse upgrades">
+          <span class="metal-icon" data-icon="ingot" data-size="33"></span>
+          <span class="fund"><span class="eyebrow">Ingots</span><output id="ingots">0</output></span>
+          <span class="ore"><span data-icon="ore" data-size="21"></span><span><b id="ore">0</b> ore</span></span>
+        </button>
+        <div id="machineStrip">
+          <div class="tiny-forge" aria-hidden="true"><i></i><span data-icon="tool" data-size="25"></span></div>
+          <span id="hammerStatus" class="fine">Hammer not fitted</span>
+          <progress id="hammer" value="0" max="1" aria-label="Hammer stroke"></progress>
+        </div>
+        <button id="quick" class="suggest" data-do="quick">
+          <span class="eyebrow" id="quickInfo">First fitting</span>
+          <span class="suggest-row"><span id="quickName">Apprentice Hammer</span><b id="quickPrice">205</b></span>
+          <span id="quickHelp" class="fine">Turn ore into ingots while you plan.</span>
+        </button>
+        <button class="btn gold" data-do="shop" id="shop"><i data-icon="tool" data-size="20"></i><span id="shopLabel">Workshop</span><span id="mobileWallet"></span><span id="afford" aria-hidden="true" hidden></span><kbd aria-hidden="true" data-hint="shop">W</kbd></button>
+      </section>
+      <section class="switches" aria-label="Mold controls">
+        <div class="ruled eyebrow" id="modeTitle">Mold route</div>
+        <button id="route" data-do="route" aria-description="Press to change mold route" aria-keyshortcuts="C" class="route">
+          <span id="modeIcon" data-icon="mold"></span>
+          <span class="valve"><b id="routeName">Cool</b><span id="routeInfo">Bank the pot</span></span>
+          <span class="pot"><b id="pot">+0</b><span id="potLabel">Pot</span></span>
+          <kbd aria-hidden="true" data-hint="route">C</kbd>
+        </button>
+        <button class="auto" id="automate" data-do="auto" hidden><i data-icon="gear" data-size="18"></i><span id="autoLabel">Clockwork</span><i class="slider"></i></button>
+      </section>
+      <section class="serve">
+        <button class="btn launch" data-key="main" id="primary" aria-keyshortcuts="Space" aria-describedby="mainInfo"><i id="mainIcon" data-icon="launch"></i><span id="mainLabel">Launch</span><span id="springCue">Tap or hold for gold</span><kbd aria-hidden="true" data-hint="main">Space</kbd></button>
+        <span class="fine" id="mainInfo">Hold and release on gold</span>
+      </section>
+    </div>
+    <div class="mobile-status">
+      <button id="miniGoal" data-do="log" aria-description="Shift log and next goal"><span id="mobilePlace">Low Quay</span><small id="mobileCount"></small><progress value="0" max="1" id="mobileProg"></progress></button>
+    </div>
+    <aside class="ticker" aria-label="Score and guidance">
+      <span id="miniSpeaker" class="portrait" aria-hidden="true"></span>
+      <span id="tableTip"></span>
+      <span id="tickerScore"><span class="eyebrow">Score</span><span id="mobileScore">000,000</span></span>
+      <div class="caption" id="caption" role="status" hidden></div>
+    </aside>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="modal-enamel">
+      <button class="coin close" aria-label="Close" data-do="close" id="close"><i data-icon="close" data-size="21"></i></button>
+      <div id="inside"></div>
+      <div id="controllerHelp" aria-hidden="true">A select &nbsp;·&nbsp; B back &nbsp;·&nbsp; LB / RB cycle &nbsp;·&nbsp; RS scroll</div>
+    </div>
+  </dialog>
+  <div id="loading"><div class="logotype"></div><p id="loadingText">Winding the spring…</p><noscript>Enable JavaScript to play.</noscript></div>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

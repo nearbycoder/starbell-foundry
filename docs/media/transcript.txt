@@ -1,0 +1,43 @@
+STARBELL FOUNDRY
+Gameplay trailer · English · 46 seconds
+Narrated by Iona, forewoman of the bell foundry
+
+Sound and dialogue
+
+00:00  [Chime and plucked strings] Iona · This city forgot how to wake up.
+00:04  So I built an alarm clock. [A lone horn answers]
+00:07  [Spring snaps. Drums.] Mind the spring!
+00:10  Catch a star.
+00:11  Hammer the ore. [Metal clanks]
+00:14  Let it cool in the mold, [Steam hisses]
+00:17  or play it hot.
+00:19  Fit an apprentice hammer. [Hammer clanks]
+00:22  Wind up the flippers.
+00:24  And if one star isn’t enough…
+00:27  [Chimes and steam]
+00:28  Cast a bell for every district. [A deeper bell rings]
+00:32  [The music falls away] But… listen.
+00:35  [A low bell answers] Something down there is ringing back.
+00:39  [The brass returns] Starbell Foundry.
+00:42  You’re on the morning shift.
+00:44  [A single silver chime]
+
+What happens on screen
+
+00:00  In the last working bell foundry, a molten star rattles between sun, moon and star bumpers. A sleeping city lies beyond the arched windows. The score climbs as the camera pulls back from the Low Quay cabinet.
+
+00:07  A coiled spring compresses and fires the star around the arch. The left flipper catches its return. The star ricochets through a chain of eight strikes, lighting a jackpot.
+
+00:13  The casting mold glows turquoise. The star sweeps up into the bell. On a red enamel table in Kiln Row, two stars play a hot pass instead.
+
+00:19  In the workshop, the player fits the Apprentice Hammer. A tiny bronze hammer drops onto an ingot below the left flipper. The player fits Auto-flippers. A powered flipper hits the star straight back up the cabinet.
+
+00:25  The Tide Observatory table is inlaid with constellations. Another star joins the first two. A chain of bright impacts wins a jackpot.
+
+00:28  The player chooses Cast the bell. The first bell is called The Ferryman. The cabinet changes from the leafy Glass Gardens to the high trams of Cable Heights, then to Crown Works at dawn.
+
+00:35  In a blue vault, the six bells rise in a horseshoe above the flippers. A star hits the lit bell. A second star joins in as the player completes the first phrase.
+
+00:41  Iona stands on a balcony beside an enormous bronze bell. A star tumbles out in a trail of light. The title reads “Starbell Foundry”. Catch a star. Cast a bell. Wake the city. Play free in your browser.
+
+Play at https://nearbycoder.github.io/starbell-foundry/play/

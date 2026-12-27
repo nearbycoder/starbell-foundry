@@ -1,0 +1,8 @@
+.work/
+.blood/
+node_modules/
+build/
+target/
+*.dat
+.DS_Store
+.env*

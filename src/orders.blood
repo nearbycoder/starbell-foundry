@@ -1,0 +1,31 @@
+namespace sim
+
+// There is a local commission on every table. Satisfy it and forge enough
+// bronze to hang the bell. Progress from play, never spending or elapsed time.
+pub fn order_goal(t: Table) -> u64 {
+    let targets: [u64; 6] = [4, 13, 10, 16, 45, 18]
+    targets[t.district] + t.encore * 2
+}
+
+pub fn order_progress(t: Table) -> u64 { if t.district == 0 { t.poured } else { t.order } }
+
+pub fn order(mut t: Table, district: u64) {
+    if t.mode == 0 && t.district == district && t.order < order_goal(t) {
+        t.order += 1
+        if t.order == order_goal(t) {
+            emit(mut t, EV_ORDER, CX, 490.0, t.order.to_f64(), district)
+        }
+    }
+}
+
+pub fn trophy(t: Table, i: u64) -> bool { (t.medals & (1u64 << i)) != 0 }
+pub fn drives(t: Table, i: u64) -> bool { t.bells > 0 && t.drive == i && t.mode != 1 && t.mode != 2 }
+
+// An optional one-part order continues while the player uses the flippers.
+// Spending only occurs for the explicitly pinned part, once per order.
+pub fn auto_fit(mut t: Table) {
+    if t.blueprint < 104 && status(t, t.blueprint) == 0 {
+        let part = t.blueprint
+        let _bought = buy(mut t, part, 1)
+    }
+}

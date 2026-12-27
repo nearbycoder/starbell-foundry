@@ -1,0 +1,392 @@
+namespace sim
+
+// The bindings build reads these annotations. Prices, locks and effects are simulated here.
+
+// Branch Hammer|Automate the forge|Forging
+/// Apprentice Hammer | Turns 2 ore into 3 ingots every 3s. Works while you plan or step away.
+pub const APPRENTICE: u64 = 0
+/// Cross-peen Face | Each bumper strike drops 1 extra ingot and 1 extra ore.
+pub const FILED_FACE: u64 = 1
+/// Twin Dies | A hammer stroke can use 4 ore instead of 2 for up to 6 ingots.
+pub const TWIN_DIE: u64 = 2
+/// Backbeat Cam | Every fourth hammer stroke makes 5 more ingots, free of ore costs.
+pub const BACKBEAT: u64 = 3
+/// Copper Seams | The two triangular slings now knock loose 3 ore on contact.
+pub const VEIN: u64 = 4
+/// Striker’s Echo | Every third bumper strike fires a bonus hammer stroke on the spot.
+pub const ECHO_DIE: u64 = 5
+/// Blast Wheel | Cuts the hammer cycle from 3 to 2 seconds.
+pub const BLAST_WHEEL: u64 = 6
+/// Singing Anvil | While your chain is at least 4, each hammer stroke pays 5 more.
+pub const RING_DIE: u64 = 7
+/// Cinder Sieve | Riddle cooled slag into 2 fresh ore every second, including while away.
+pub const SIEVE: u64 = 8
+/// Walking Bellows | Each hammer stroke with a star in play feeds 5 heat to the furnace.
+pub const BELLOWS: u64 = 9
+/// Carillon Bronze | Each district bell adds 20% to all ingots made by the hammer.
+pub const ALLOY: u64 = 10
+/// Heart of Brass | The first three marked strikes after a pour add 6 ore and double the strike payout.
+pub const HEART: u64 = 11
+
+// Branch Furnace|Keep stars hot|Heat
+/// Coal Primer | Launch with 25 extra heat. A fresh spring can start a hot streak.
+pub const PRIMER: u64 = 12
+/// Firebrick Teeth | Bumpers supply 9 extra heat per strike.
+pub const FIREBRICK: u64 = 13
+/// Draught Damper | Heat fades half as quickly between strikes.
+pub const DAMPER: u64 = 14
+/// White Gold | At 70 heat or more, strikes pay double ingots.
+pub const GLOW: u64 = 15
+/// Red Gate | Unlocks the heat duct rig. A hit adds 24 heat and 5 to the pot.
+pub const RED_GATE: u64 = 16
+/// Flash Furnace | Reaching 100 heat vents a flare for 20 ingots and 4s of double strike pay.
+pub const FLARE: u64 = 17
+/// Pressure Tap | Nudging above 50 heat spends 20 heat to add 10 to the pot.
+pub const VENT: u64 = 18
+/// Firebed | A drain preserves half of your remaining heat.
+pub const FIREBED: u64 = 19
+/// Long Fire | Each consecutive hot pass adds another 25% to the next pour, up to 5 passes.
+pub const LONG_FIRE: u64 = 20
+/// Ember Tap | Heat ducts add 8 ingots on contact and charge the splitter by 1.
+pub const SPARK_TAP: u64 = 21
+/// Sunspot | A furnace flare calls a second star when the splitter is ready.
+pub const SUNSPOT: u64 = 22
+/// Solar Crown | While a star is in play, heat never falls below 50.
+pub const CROWN: u64 = 23
+
+// Branch Mold|Bank big pours|Pour value
+/// Blue Sand | Each cool pour adds 9 to the pot, then pays 35% more.
+pub const BLUE_SAND: u64 = 24
+/// Flared Lip | Widens the lit mold’s catch radius by 18 units.
+pub const BELL_LIP: u64 = 25
+/// Bronze Mint | Each pour stamps 1 bonus ingot per 5 ore in reserve, up to 30.
+pub const MINT: u64 = 26
+/// Quench Valve | A cool pour lifts the center safety post for 6 seconds.
+pub const QUENCH: u64 = 27
+/// Second Bloom | Seed each new pot with 25% of the last pot, up to 120.
+pub const BLOOM: u64 = 28
+/// Salvage Clerk | Recover 45% of a lost pot as ingots after an unprotected drain.
+pub const CLERK: u64 = 29
+/// Shallow Cast | Light the mold in just 2 bumper strikes instead of 3.
+pub const SHALLOW: u64 = 30
+/// Blue Chute | Pass down the left return lane with a lit mold to bank a cool pour.
+pub const CHUTE: u64 = 31
+/// Triplet Stamp | Every third cool pour counts twice toward the district and adds 30 ingots.
+pub const TRIPLET: u64 = 32
+/// Mint Rush | A cool pour grants 5 seconds of double strike pay.
+pub const MINT_RUN: u64 = 33
+/// Last Ladle | If you drain with a lit mold and a pot of 60 or more, pour it first.
+pub const INSURANCE: u64 = 34
+/// Lodestar | The mold draws in a free star 5 seconds after it lights.
+pub const BEACON: u64 = 35
+
+// Branch Clockwork|Run the table|Machine wages
+/// Spring Winder | Automatically fires the next star after 1.5 seconds in the dock.
+pub const WINDER: u64 = 36
+/// Auto-flippers | Let two clockwork arms time their own shots. You can still flip by hand.
+pub const PAWLS: u64 = 37
+/// Flyball Governor | Widens the auto-flippers’ reach and improves the aim of automatic shots.
+pub const GOVERNOR: u64 = 38
+/// Bucket Chain | A conveyor supplies 1 ore each second, even while away.
+pub const SCOOP: u64 = 39
+/// Safety Shunt | The machine nudges a falling center ball clear when a nudge is ready.
+pub const SHUNT: u64 = 40
+/// Midnight Oiler | Each automatic launch supplies 5 ore and 3 ingots.
+pub const OILER: u64 = 41
+/// Boiler Tender | Every 12 seconds with the hammer running, gain 12 ore and 12 to the pot in play.
+pub const BOILER: u64 = 42
+/// Two-way Valve | Unlock Smart routing. Take one hot pass, then bank the next mold hit.
+pub const ROUTER: u64 = 43
+/// Overtime | Every automatic flip that connects earns 4 ingots.
+pub const WAGES: u64 = 44
+/// Split Clutch | Auto-flippers reset twice as fast in multiball. A split also refills nudge.
+pub const CLUTCH: u64 = 45
+/// Long Shift | Extend the away limit from 2 to 4 hours at the same quarter speed.
+pub const LONG_SHIFT: u64 = 46
+/// Ghost Crew | The hammer also makes 5 ingots every second, even without ore.
+pub const GHOST: u64 = 47
+
+// Branch Orbit|Bend the rails|Orbit pay
+/// Lodestone Shoes | Unlock the magnet rig. It sends a bumper hit straight around the orbit when ready.
+pub const MAGNET: u64 = 48
+/// Silk Winding | Lengthen the gold spring skill window by 0.3 seconds.
+pub const WINDING: u64 = 49
+/// Transit Tokens | Orbit rides pay 10 extra ingots and add 2 raw ore.
+pub const FARE: u64 = 50
+/// Gyroscope | Shorten nudge recovery from 3.2 to 1.8 seconds.
+pub const GYRO: u64 = 51
+/// Skyhook | Nudge a star above the slings into orbit when the magnet is ready.
+pub const SKYHOOK: u64 = 52
+/// Induction Teeth | Every strike takes 1 second off the magnet cooldown.
+pub const INDUCTION: u64 = 53
+/// Water Wheel | An orbit exit instantly restores your nudge.
+pub const TURBINE: u64 = 54
+/// Zenith Drop | When the mold is lit, orbit exits guide the star into it.
+pub const DROP_CHUTE: u64 = 55
+/// Switchback | Every second orbit doubles its ingot payout.
+pub const SWITCHBACK: u64 = 56
+/// North Star | Pull free stars toward nearby bumpers from up to 135 units away.
+pub const POLARITY: u64 = 57
+/// Airmail | Every third orbit awards a jackpot.
+pub const AIRMAIL: u64 = 58
+/// Eclipse Gear | Hold either flipper through orbit exit to earn a second lap.
+pub const ECLIPSE: u64 = 59
+
+// Branch Splitter|Build multiball|Twin-strike pay
+/// Tuning Fork | Call a second star every 10 charge instead of 15. Bumper hits add 1.
+pub const TWO_FORK: u64 = 60
+/// Prism Bumper | Unlock the splitter rig. Its strikes build 3 extra split charge.
+pub const PRISM: u64 = 61
+/// Twin Catch | Every new split restores at least 6 seconds of ball save.
+pub const TWIN_SAVE: u64 = 62
+/// Duet | Strikes during multiball pay double ingots.
+pub const DUET: u64 = 63
+/// Splinter Steel | Each sling hit adds 1 to the splitter.
+pub const SPLINTER: u64 = 64
+/// Twin Nest | Every second cool pour spawns an extra star if there is space.
+pub const NEST: u64 = 65
+/// Trident | Raise the live limit from 2 stars to 3.
+pub const TRIDENT: u64 = 66
+/// Rattle Chain | Multiball bumper hits also shed 5 ore apiece.
+pub const RATTLE: u64 = 67
+/// Guiding Thread | Each multiball flip aims toward the mold while it is lit.
+pub const GUIDES: u64 = 68
+/// Kissing Bells | A collision between two stars pays 12 ingots, once each half second.
+pub const KISS: u64 = 69
+/// Flood Choir | Every multiball pour also triggers a jackpot.
+pub const CHORUS: u64 = 70
+/// Quartet | Raise the live limit to 4. A charged split releases two stars at once.
+pub const QUARTET: u64 = 71
+
+// Branch Flippers|Master the catch|Return pay
+/// Extended Tips | Add 7 units of reach to each flipper, narrowing the drain.
+pub const LONG_BATS: u64 = 72
+/// Snap Coils | Flippers rise 25% faster and launch stars a little harder.
+pub const QUICK: u64 = 73
+/// Velvet Rest | A held flipper can cradle faster stars. Release to shoot.
+pub const VELVET: u64 = 74
+/// Long Apron | Start a ball with 5 extra seconds of drain protection.
+pub const APRON: u64 = 75
+/// Safety Piston | Each fresh launch raises the center post for 3 seconds.
+pub const GATE: u64 = 76
+/// Pendulum | Time slows near the flippers as a rolling star approaches.
+pub const PENDULUM: u64 = 77
+/// Catch Spring | Each cradle restores your nudge.
+pub const CATCH_TAP: u64 = 78
+/// Return Kicker | The right return lane kicks the star back up the table and awards 5 ingots.
+pub const KICKER: u64 = 79
+/// Gold Notch | A gold spring release lights the mold and adds 12 extra ingots.
+pub const SWEET: u64 = 80
+/// Feather Edge | Manual strikes with the outer quarter of a flipper pay 9 ingots.
+pub const EDGE: u64 = 81
+/// Sky Net | Completing an orbit restores at least 4 seconds of ball save.
+pub const NET: u64 = 82
+/// Last Chance | A chain of 6 or more saves an unprotected drain and spends the chain.
+pub const LAST_CHANCE: u64 = 83
+
+// Branch Chimes|Chase jackpots|Jackpot value
+/// Two-tone Reed | Switching to a different bumper in a chain pays 2 extra ingots.
+pub const TWO_TONE: u64 = 84
+/// Pendulum Chime | Crossing between outer bumpers adds 8 to the pot.
+pub const PENDANT: u64 = 85
+/// Long Breath | Extends the time between chain hits from 3 to 5 seconds.
+pub const BREATH: u64 = 86
+/// Perfect Fourth | Every fourth chain strike pays 7 more ingots.
+pub const FOURTH: u64 = 87
+/// Held Breath | A cool pour grants one shield against a chain timeout.
+pub const HUSH: u64 = 88
+/// Triad | Strike all three main bumpers to collect a bonus of 18 ingots.
+pub const TRIAD: u64 = 89
+/// Bell Vault | Each bumper strike stores 2 more ingots in the next jackpot.
+pub const VAULT: u64 = 90
+/// Golden Beater | The lit gold bumper pays 3 times its value. It moves after each hit.
+pub const BEATER: u64 = 91
+/// Lightning Rod | A jackpot clears the magnet cooldown and launches a 5s double-pay rush.
+pub const LIGHTNING: u64 = 92
+/// Sustain Pedal | A jackpot leaves 30% of its value in the next jackpot vault.
+pub const SUSTAIN: u64 = 93
+/// Overtone | Each district bell adds 20% to every jackpot.
+pub const OVERTONE: u64 = 94
+/// Grand Peal | Every 12th chain strike plays the whole carillon for a jackpot and a free split.
+pub const GRAND: u64 = 95
+
+// Branch Mastery|Repeatable specialist training|Rank
+/// Power Hammer | +15% hammer yield per rank.
+pub const M_FORGE: u64 = 96
+/// Furnace Lining | +12% strike value per rank while at 60 heat or higher.
+pub const M_FIRE: u64 = 97
+/// Fine Sand | +12% to each pour per rank.
+pub const M_BANK: u64 = 98
+/// Crew Shares | +1 ingot per rank on every fourth hammer stroke.
+pub const M_AUTO: u64 = 99
+/// Loop Ticket | +5 ingots per rank on each orbit.
+pub const M_ORBIT: u64 = 100
+/// Star Dust | +10% to strikes in multiball per rank.
+pub const M_DUET: u64 = 101
+/// Return Ticket | +1 ingot per rank on every manual flipper return.
+pub const M_FLIP: u64 = 102
+/// Deep Resonance | +15% jackpot value per rank.
+pub const M_BELL: u64 = 103
+
+// Each track is a fork with two paths. Both paths share their first machine.
+pub fn parent(part: u64) -> u64 {
+    if part == 0 { return 104 }
+    if part >= 96 { return (part - 96) * 12 + 4 }
+    let slot = part % 12
+    if slot == 0 { return 0 }
+    if slot == 1 { return part - 1 }
+    part - 2
+}
+
+// A few cross-track upgrades modify a specific part on the other fork.
+pub fn companion(part: u64) -> u64 {
+    if part == QUARTET { return TRIDENT }
+    if part == SUNSPOT { return FLARE }
+    if part == SPARK_TAP { return RED_GATE }
+    if part == CLUTCH || part == WAGES { return PAWLS }
+    104
+}
+
+pub fn bell_lock(part: u64) -> u64 {
+    if part >= 96 { return 2 }
+    let gates: [u64; 12] = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
+    gates[part % 12]
+}
+
+pub fn price(part: u64, owned: u64) -> f64 {
+    if part >= 96 {
+        let r = owned.to_f64()
+        return (1450.0 + 570.0 * r + 290.0 * r * r).floor()
+    }
+    if part == APPRENTICE { return 205.0 }
+    if part == WINDER { return 275.0 }
+    if part == PAWLS { return 625.0 }
+    let tier: [f64; 12] = [188.0, 290.0, 470.0, 850.0, 1550.0, 3500.0, 7500.0, 15500.0, 24500.0, 37200.0, 68500.0, 124000.0]
+    let scale: [f64; 8] = [1.1, 1.0, 1.05, 1.2, 0.9, 1.15, 0.85, 0.95]
+    (tier[part % 12] * scale[part / 12]).floor()
+}
+
+pub fn maximum(part: u64) -> u64 { if part >= 96 { 50 } else { 1 } }
+
+// Deep fittings reserve a bench. The first four slots are shared.
+// A branch refund releases it. The night shift opens every bench after the concert.
+pub fn specialist(t: Table, branch: u64) -> bool {
+    if branch >= 8 { return false }
+    has(t, branch * 12 + 4) || has(t, branch * 12 + 5)
+}
+
+pub fn reserved(t: Table) -> u64 {
+    let count: u64 = 0
+    for i in 0..8u64 { if specialist(t, i) { count += 1 } }
+    count
+}
+
+pub fn benches(t: Table) -> u64 { if t.mode == 0 || t.won == 0 { 3 } else { 8 } }
+
+// Buy status: 0 ready, 1 installed, 2 prerequisite, 3 bell gate, 4 funds, 5 no bench.
+pub fn status(t: Table, part: u64) -> u64 {
+    if part >= 104 || t.parts[part] >= maximum(part) { return 1 }
+    let p = parent(part)
+    if p < 104 && !has(t, p) { return 2 }
+    let other = companion(part)
+    if other < 104 && !has(t, other) { return 2 }
+    if bell_lock(part) > t.bells { return 3 }
+    if part < 96 && part % 12 >= 4 && !specialist(t, part / 12) && reserved(t) >= benches(t) { return 5 }
+    if t.ingots < price(part, t.parts[part]) { return 4 }
+    0
+}
+
+pub fn rig_part(rig: u64) -> u64 {
+    match rig {
+        1 => RED_GATE,
+        2 => MAGNET,
+        3 => PRISM,
+        _ => APPRENTICE,
+    }
+}
+
+pub fn buy(mut t: Table, part: u64, count: u64) -> u64 {
+    let n: u64 = 0
+    while n < count && status(t, part) == 0 {
+        t.ingots -= price(part, t.parts[part])
+        t.parts[part] += 1
+        n += 1
+    }
+    if n == 0 { return 0 }
+    if part == PRISM || part == MAGNET || part == RED_GATE {
+        // A player may already have moved a fitting to the preferred socket.
+        // Respect that placement and start the new mechanism on a free head.
+        let rig: u64 = if part == RED_GATE { 1 } else if part == MAGNET { 2 } else { 3 }
+        for i in 0..3u64 {
+            let socket = (rig - 1 + i) % 3
+            if t.rigs[socket] == 0 {
+                t.rigs[socket] = rig
+                break
+            }
+        }
+    }
+    if part == BLAST_WHEEL { t.hammer = lower(1.9999, t.hammer) }
+    if part == PAWLS || part == WINDER { t.auto = 1 }
+    if part == ROUTER { t.tactic = 2 }
+    if t.blueprint == part { t.blueprint = 104 }
+    emit(mut t, EV_BUY, CX, 540.0, n.to_f64(), part)
+    n
+}
+
+pub fn invested(t: Table, branch: u64) -> f64 {
+    let total: f64 = 0.0
+    for i in 0..104u64 {
+        let b = if i < 96 { i / 12 } else { i - 96 }
+        if branch == 8 || b == branch {
+            for j in 0..t.parts[i] { total += price(i, j) }
+        }
+    }
+    total
+}
+
+pub fn refund(mut t: Table, branch: u64) {
+    // Leave the shared hammer installed if refunding its branch only.
+    let value = invested(t, branch)
+    for i in 0..104u64 {
+        let b = if i < 96 { i / 12 } else { i - 96 }
+        if branch == 8 || b == branch { t.parts[i] = 0 }
+    }
+    t.ingots = lower(CAP, t.ingots + value)
+    if branch == 0 && value > 0.0 {
+        t.parts[APPRENTICE] = 1
+        t.ingots -= price(APPRENTICE, 0)
+    }
+    t.blueprint = 104
+    if !has(t, ROUTER) && t.tactic == 2 { t.tactic = 0 }
+    for i in 0..3u64 {
+        if !has(t, rig_part(t.rigs[i])) { t.rigs[i] = 0 }
+    }
+    t.hammer = 0.0
+    t.feeder = 0.0
+    t.wind = 0.0
+}
+
+@export("game_part")
+pub fn game_part(t: Table, id: u32, field: u32) -> f64 {
+    let p = id.to_u64()
+    if p >= 104 { return -1.0 }
+    match field {
+        0 => price(p, t.parts[p]),
+        1 => status(t, p).to_f64(),
+        2 => parent(p).to_f64(),
+        3 => bell_lock(p).to_f64(),
+        4 => maximum(p).to_f64(),
+        5 => invested(t, p) - (if p == 0 && has(t, APPRENTICE) { price(APPRENTICE, 0) } else { 0.0 }),
+        7 => if specialist(t, p) { 1.0 } else { 0.0 },
+        8 => companion(p).to_f64(),
+        6 => {
+            let cost: f64 = 0.0
+            for n in t.parts[p]..maximum(p) {
+                if n >= t.parts[p] + 5 { break }
+                cost += price(p, n)
+            }
+            cost
+        },
+        _ => 0.0,
+    }
+}

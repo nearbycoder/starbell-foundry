@@ -1,0 +1,34 @@
+{
+  "name": "starbell-foundry",
+  "version": "1.0.0",
+  "description": "A single-player pinball foundry. Made with Blood and WebAssembly.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "bash tools/build.sh",
+    "test": "node --test tests/*.test.mjs",
+    "check": "bash tools/build.sh check && npm test",
+    "serve": "node tools/serve.mjs",
+    "pace": "node tests/pacing.mjs && node tests/mastery.mjs && node tests/endurance.mjs",
+    "qa": "npm run check && npm run pace && npm run qa:ui && npm run qa:browser && npm run qa:campaign && npm run verify",
+    "qa:ui": "node tests/gestures.mjs && node tests/quality.mjs && node tests/workshop.mjs && node tests/layout.mjs && node tests/a11y.mjs",
+    "qa:browser": "node tests/pad-home.mjs && node tests/restricted.mjs && node tests/browser.mjs && node tests/landing.mjs",
+    "qa:campaign": "node tests/playthrough.mjs",
+    "profile": "node tests/performance.mjs",
+    "verify": "node tests/release.mjs",
+    "media": "npm run media:assets && npm run build && npm run media:gallery && npm run media:film && npm run verify",
+    "media:assets": "node tools/art.mjs && node tools/sound.mjs && node studio/captions.mjs",
+    "media:gallery": "node studio/photos.mjs",
+    "media:film": "node studio/reel.mjs && node studio/trailer.mjs && node studio/mix.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1"
+  },
+  "homepage": "https://nearbycoder.github.io/starbell-foundry/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nearbycoder/starbell-foundry.git"
+  }
+}

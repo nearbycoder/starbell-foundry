@@ -1,0 +1,46 @@
+namespace sim
+
+// Encores also use the remixed machinery, one district at a time.
+pub fn remixed(t: Table) -> bool {
+    (t.mode == 3 && t.remix == 1) || (t.mode == 0 && t.encore > 0)
+}
+
+pub fn has_rule(t: Table, district: u64) -> bool {
+    t.district == district && remixed(t)
+}
+
+pub fn flood(t: Table) -> bool {
+    has_rule(t, 0) && (t.clock * PI / 4.0).sin() >= 0.0
+}
+
+pub fn chaser(t: Table) -> u64 {
+    if t.bells == 0 { return 0 }
+    t.beacon % t.bells
+}
+
+// Pull only free-rolling stars together. The closer two stars come, the
+// stronger the attraction. Bumpers and flippers can still split them apart.
+pub fn magnetic_pair(mut t: Table, i: u64, j: u64) {
+    let a = t.balls[i].clone()
+    let b = t.balls[j].clone()
+    if a.mode != 1 || b.mode != 1 { return }
+    let dx = b.x - a.x
+    let dy = b.y - a.y
+    let d = mag(dx, dy)
+    if d > 330.0 || d <= BALL_R * 2.0 { return }
+    let accel = 2000.0 * DT * (1.0 - d / 330.0) / d
+    t.balls[i].vx += dx * accel
+    t.balls[i].vy += dy * accel
+    t.balls[j].vx -= dx * accel
+    t.balls[j].vy -= dy * accel
+}
+
+pub fn looking_glass(mut t: Table, x: f64, y: f64) {
+    let count = t.active
+    split(mut t, x, y, false)
+    if count == t.active {
+        charge(mut t, 5)
+        t.post_time = upper(t.post_time, 3.0)
+    }
+    emit(mut t, EV_REMIX, x, y, 0.0, 2)
+}

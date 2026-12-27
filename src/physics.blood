@@ -1,0 +1,304 @@
+namespace sim
+
+// Resolve circular contacts with normal restitution and bounded tangential
+// energy loss. The fastest star moves under seven units per 240 Hz step.
+pub fn impulse(mut b: Ball, x: f64, y: f64, r: f64, bounce: f64, kick: f64) -> f64 {
+    let dx = b.x - x
+    let dy = b.y - y
+    let rsum = r + BALL_R
+    let q = dx * dx + dy * dy
+    if q >= rsum * rsum { return 0.0 }
+    let d = upper(0.00001, q.sqrt())
+    let nx = if d < 0.001 { 0.0 } else { dx / d }
+    let ny = if d < 0.001 { -1.0 } else { dy / d }
+    b.x = x + (rsum + 0.02) * nx
+    b.y = y + (rsum + 0.02) * ny
+    let approach = -(nx * b.vx + ny * b.vy)
+    if approach < 0.0 { return 0.0 }
+    let force = approach + upper(approach * bounce, kick)
+    let tangent = -ny * b.vx + nx * b.vy
+    let grip = bound(tangent * 0.022 + b.spin * 0.21, -9.0, 9.0)
+    b.vx += nx * force + ny * grip
+    b.vy += ny * force - nx * grip
+    b.spin = bound(b.spin - grip * 0.15, -42.0, 42.0)
+    approach
+}
+
+pub fn segment(b: Ball, ax: f64, ay: f64, dx: f64, dy: f64) -> f64 {
+    bound(((b.x - ax) * dx + (b.y - ay) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+}
+
+pub fn sling(mut t: Table, mut b: Ball, x: f64, y: f64) {
+    b.hit_lock = 0.14
+    b.vx += if x < CX { 135.0 } else { -135.0 }
+    b.vy = lower(-360.0, b.vy - 175.0)
+    if has(t, VEIN) { stock(mut t, 3.0) }
+    if has(t, SPLINTER) { charge(mut t, 1) }
+    let made = earn(mut t, 1.0, true)
+    emit(mut t, EV_SLING, x, y, made, 0)
+}
+
+pub fn bounce_rails(mut t: Table, mut b: Ball) {
+    for i in 0..t.rail_count {
+        let p = t.rails[i]
+        if b.y < lower(p.ay, p.by) - 22.0 || b.y > upper(p.ay, p.by) + 22.0 { continue }
+        if b.x < lower(p.ax, p.bx) - 22.0 || b.x > upper(p.ax, p.bx) + 22.0 { continue }
+        let dx = p.bx - p.ax
+        let dy = p.by - p.ay
+        let u = segment(b, p.ax, p.ay, dx, dy)
+        let x = p.ax + u * dx
+        let y = p.ay + u * dy
+        let is_kick = p.kind == 3 && b.hit_lock <= 0.0 && (b.x - x) * (CX - x) > 0.0
+        let kick = if is_kick { 588.0 } else { 0.0 }
+        let elasticity = if p.kind == 2 { 0.27 } else { 0.77 }
+        let contact = impulse(mut b, x, y, p.r, elasticity, kick)
+        if contact > 0.0 && is_kick { sling(mut t, mut b, x, y) }
+    }
+}
+
+pub fn bounce_posts(mut t: Table, mut b: Ball, dt: f64) {
+    for i in 0..t.post_count {
+        let p = t.posts[i]
+        let d2 = sq(b.x - p.x) + sq(b.y - p.y)
+        if d2 > 18225.0 { continue }
+        if d2 > sq(p.r + BALL_R) {
+            if has(t, POLARITY) && p.kind < 3 && b.hit_lock <= 0.0 {
+                let force = 660.0 * dt / d2.sqrt()
+                b.vx += (p.x - b.x) * force
+                b.vy += (p.y - b.y) * force
+            }
+            continue
+        }
+        let power: f64 = if b.hit_lock <= 0.0 { 630.0 } else { 0.0 }
+        if p.kind == 4 { power *= 0.72 }
+        let speed = impulse(mut b, p.x, p.y, p.r, 0.87, power)
+        if speed <= 0.0 || b.hit_lock > 0.0 { continue }
+        b.hit_lock = 0.072
+        t.posts[i].lit = 0.38
+        // Solenoids impart a small, repeatable side kick, breaking exact cycles.
+        let wobble = (random(mut t) - 0.5) * 175.0
+        b.vx += wobble
+        b.spin += wobble * 0.12
+        if p.kind == 5 {
+            concert_hit(mut t, i)
+            emit(mut t, EV_BELL, p.x, p.y, 0.0, i)
+        } else if p.kind == 4 {
+            let award = earn(mut t, 3.0 + t.bells.to_f64(), true)
+            stoke(mut t, 5.0)
+            emit(mut t, EV_BELL, p.x, p.y, award, i - 5)
+            if has_rule(t, 5) && i - 5 == chaser(t) {
+                t.beacon = (t.beacon + t.bells - 1) % t.bells
+                jackpot(mut t, p.x, p.y)
+                emit(mut t, EV_REMIX, p.x, p.y, 0.0, 5)
+            }
+            if has_rule(t, 3) && (i == 5 || i == 6) && b.orbit_lock <= 0.0 {
+                // Boarding the tram at either bell carries the ball around the roof.
+                orbit(mut t, mut b, if i == 5 { 1.0 } else { -1.0 })
+                emit(mut t, EV_REMIX, p.x, p.y, 0.0, 3)
+            }
+            t.pair = t.pair | (1u64 << (i - 5))
+            if t.pair == (1u64 << t.bells) - 1 {
+                t.pair = 0
+                if t.bells >= 2 { jackpot(mut t, p.x, p.y) } else { charge(mut t, 2) }
+            }
+        } else if t.mode == 1 {
+            // The conductor gives a central miss its own short, low note.
+            emit(mut t, EV_BUMP, p.x, p.y, 0.0, i)
+        } else {
+            bump(mut t, i, p.x, p.y)
+            if t.district == 1 && i >= 3 {
+                change_heat(mut t, 24.0, p.x, p.y)
+                stoke(mut t, 7.0)
+                emit(mut t, EV_DUCT, p.x, p.y, 7.0, 0)
+            }
+            if drives(t, 3) && t.tension > 0 {
+                t.tension -= 1
+                let payout = earn(mut t, 18.0, true)
+                charge(mut t, 2)
+                emit(mut t, EV_DRIVE, b.x, b.y, payout, 3)
+            }
+            if i < 3 && t.rigs[i] == 2 && t.orbit_time <= 0.0 && b.orbit_lock <= 0.0 {
+                orbit(mut t, mut b, if p.x < CX { 1.0 } else { -1.0 })
+                return
+            }
+        }
+    }
+}
+
+pub fn lift_angle(fraction: f64) -> f64 { 0.445 - 0.918 * fraction }
+
+pub fn paddle(mut t: Table, mut b: Ball, side: u64) {
+    let pivot = axle(side)
+    let dir = sign_side(side)
+    let height = t.angles[side]
+    let angle = lift_angle(height)
+    let held = (t.held & (1u64 << side)) != 0
+    let firing = held || t.pulse[side] > 0.0
+    let length = flip_length(t)
+    let dx = dir * angle.cos() * length
+    let dy = angle.sin() * length
+    let u = segment(b, pivot, AXLE_Y, dx, dy)
+    let x = pivot + dx * u
+    let y = AXLE_Y + dy * u
+    let r = 15.0 - 5.0 * u
+    // Derivative of the moving bat surface about its pivot.
+    let sweep = if firing && height < 1.0 { 0.918 * (15.0 + 3.75 * rank(t, QUICK)) } else { 0.0 }
+    let svx = dir * sweep * u * dy
+    let svy = -sweep * u * dx * dir
+    let top = (b.y - y) * angle.cos() - (b.x - x) * angle.sin() * dir
+    let assist = if firing && t.guide > 0 && t.pulse[side] > 0.0 { 4.0 } else { 0.0 }
+    if sq(b.x - x) + sq(b.y - y) > sq(r + BALL_R + assist) { return }
+    let down = b.vy
+    if top < 5.0 && b.flip_lock <= 0.0 && sweep > 0.0 && down > -280.0 {
+        b.y = lower(b.y, y - r - BALL_R - 0.4)
+        bat_shot(mut t, mut b, side, u, held || t.ai_cool[side] <= 0.0, false)
+        return
+    }
+    if top < 0.0 && height > 0.96 && held && down >= -80.0 && b.flip_lock <= 0.0 {
+        let threshold = 705.0 + 410.0 * rank(t, VELVET)
+        if down < threshold && u > 0.02 {
+            trap(mut t, mut b, side == 0)
+            return
+        }
+    }
+    b.vx -= svx
+    b.vy -= svy
+    let _contact = impulse(mut b, x, y, r, 0.32, 0.0)
+    b.vx += svx
+    b.vy += svy
+}
+
+pub fn lanes(mut t: Table, mut b: Ball) {
+    if b.orbit_lock <= 0.0 && b.vy < -90.0 && b.y < 386.0 && b.y > 236.0 && (b.x < 83.0 || b.x > 469.0) {
+        orbit(mut t, mut b, if b.x < CX { 1.0 } else { -1.0 })
+        return
+    }
+    if b.y > 695.0 && b.y < 747.0 && b.vy >= 0.0 && b.lane_lock <= 0.0 && (b.x <= 142.0 || b.x >= 410.0) {
+        b.lane_lock = 2.1
+        if drives(t, 2) && t.tension == 4 {
+            t.tension = 0
+            orbit(mut t, mut b, if b.x < CX { 1.0 } else { -1.0 })
+            emit(mut t, EV_DRIVE, b.x, b.y, 0.0, 2)
+        } else if b.x < CX && has(t, CHUTE) && lit(t) && t.mode != 1 {
+            cash(mut t, b.x, b.y)
+        } else if b.x > CX && has(t, KICKER) {
+            b.vx = -422.0
+            b.vy = -925.0
+            let value = earn(mut t, 5.0, true)
+            emit(mut t, EV_PRIZE, b.x, b.y, value, 0)
+        } else if t.district == 3 && t.mode != 1 && t.orbit_time <= 0.0 {
+            orbit(mut t, mut b, if b.x < CX { 1.0 } else { -1.0 })
+        } else {
+            stock(mut t, 2.0)
+            change_heat(mut t, 5.0, b.x, b.y)
+            emit(mut t, EV_DUCT, b.x, b.y, 2.0, 2)
+        }
+    }
+}
+
+pub fn touch_mold(mut t: Table, mut b: Ball) {
+    if b.cool > 0.0 { return }
+    let d2 = sq(b.x - CX) + sq(b.y - 143.0)
+    if d2 > 19321.0 { return }
+    if t.mode != 1 && lit(t) && t.forge_time <= 0.0 && d2 <= sq(mouth(t)) {
+        enter_mold(mut t, mut b)
+        return
+    }
+    let bounced = impulse(mut b, CX, 143.0, 44.0, 0.8, 470.0)
+    if bounced > 0.0 && b.hit_lock <= 0.0 {
+        b.hit_lock = 0.1
+        let amount = earn(mut t, 2.0, true)
+        stock(mut t, 2.0)
+        emit(mut t, EV_BELL, CX, 143.0, amount, 6)
+    }
+}
+
+pub fn roll(mut t: Table, mut b: Ball, dt: f64) {
+    let delta = dt
+    if has(t, PENDULUM) && b.y > 660.0 && b.y < 806.0 && b.vy > 75.0 { delta *= 0.78 }
+    let slope: f64 = if t.fired > 0 { 1410.0 } else { 1150.0 }
+    if flood(t) { slope *= 0.56 }
+    b.vy += slope * delta
+    b.vy *= 1.0 - 0.075 * delta
+    b.vx *= 1.0 - 0.075 * delta
+    b.spin *= 1.0 - 0.80 * delta
+    b.vx += b.spin * delta * 1.4
+    let v = mag(b.vx, b.vy)
+    if v > 1510.0 { b.vx *= 1510.0 / v; b.vy *= 1510.0 / v }
+    b.x += b.vx * delta
+    b.y += b.vy * delta
+    b.hit_lock = decay(b.hit_lock, dt)
+    b.flip_lock = decay(b.flip_lock, dt)
+    b.orbit_lock = decay(b.orbit_lock, dt)
+    b.lane_lock = decay(b.lane_lock, dt)
+    b.cool = decay(b.cool, dt)
+    // Sustained low speed in a mechanical pocket trips the shaker.
+    if v < 60.0 { b.idle += dt } else { b.idle = 0.0 }
+    if b.idle > 0.68 {
+        b.vx = (random(mut t) - 0.5) * 525.0
+        b.vy = -625.0
+        b.idle = 0.0
+        emit(mut t, EV_NUDGE, b.x, b.y, 0.0, 2)
+    }
+    lanes(mut t, mut b)
+    if b.mode != 1 { return }
+    bounce_rails(mut t, mut b)
+    touch_mold(mut t, mut b)
+    if b.mode != 1 { return }
+    bounce_posts(mut t, mut b, delta)
+    if b.mode != 1 { return }
+    if b.y > 706.0 && b.y < 868.0 {
+        paddle(mut t, mut b, 0)
+        if b.mode == 1 { paddle(mut t, mut b, 1) }
+    }
+    if t.post_time > 0.0 && b.y > 824.0 {
+        let contact = impulse(mut b, CX, 870.0, 17.0, 0.92, 800.0)
+        if contact > 0.0 {
+            b.vy = -924.0
+            b.vx = 250.0 * (random(mut t) - 0.5)
+            emit(mut t, EV_POST, CX, 870.0, 0.0, 0)
+        }
+    }
+    if b.x < 20.0 || b.x > 531.0 || b.y < 18.0 {
+        b.x = bound(b.x, 60.0, 492.0)
+        b.y = upper(86.0, b.y)
+        b.vx = (CX - b.x) * 1.2
+        b.vy = 440.0
+    }
+}
+
+pub fn collide_pair(mut t: Table, i: u64, j: u64) {
+    let a = t.balls[i].clone()
+    let b = t.balls[j].clone()
+    if a.mode != 1 || b.mode != 1 { return }
+    let x = b.x - a.x
+    let y = b.y - a.y
+    let q = x * x + y * y
+    if q >= 676.0 { return }
+    let d = upper(0.0001, q.sqrt())
+    let nx = if d <= 0.0001 { 1.0 } else { x / d }
+    let ny = y / d
+    let skew = 13.01 - d * 0.5
+    a.x -= skew * nx
+    a.y -= skew * ny
+    b.x += skew * nx
+    b.y += skew * ny
+    let kick = 0.96 * upper(0.0, (a.vx - b.vx) * nx + (a.vy - b.vy) * ny)
+    a.vx -= kick * nx
+    a.vy -= kick * ny
+    b.vx += kick * nx
+    b.vy += kick * ny
+    if kick > 38.0 && t.combo_lock <= 0.0 {
+        t.combo_lock = 0.5
+        if has_rule(t, 4) {
+            charge(mut t, 5)
+            contract_event(mut t, 4)
+            t.nudge = 0.0
+            emit(mut t, EV_REMIX, b.x, b.y, 0.0, 4)
+        }
+        let won = if has(t, KISS) { earn(mut t, 12.0, true) } else { 0.0 }
+        emit(mut t, EV_CLASH, b.x, b.y, won, 0)
+    }
+    t.balls[i] = a
+    t.balls[j] = b
+}

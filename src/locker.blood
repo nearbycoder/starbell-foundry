@@ -1,0 +1,30 @@
+namespace sim
+
+// The watchmaker's lock is a mechanical sequence puzzle on the home page.
+// Buttons are the sun, moon and star from the actual bumper castings.
+// Four-bit teeth: 1 to 3 are the buttons. Zero means no tooth on that wheel.
+@export("game_lock_tooth")
+pub fn game_lock_tooth(wheel: u32, tooth: u32) -> u32 {
+    let teeth: [u32; 15] = [2, 3, 1, 0, 0, 1, 3, 2, 2, 0, 3, 1, 2, 3, 1]
+    if tooth >= 5 || wheel >= 3 { return 0 }
+    teeth[wheel.to_u64() * 5 + tooth.to_u64()]
+}
+
+// 0 miss, 1 advance a tooth, 2 turn the next wheel, 3 unlock midnight enamel.
+@export("game_lock_try")
+pub fn game_lock_try(wheel: u32, tooth: u32, button: u32) -> u32 {
+    if button == 0 || game_lock_tooth(wheel, tooth) != button { return 0 }
+    if game_lock_tooth(wheel, tooth + 1) > 0 { return 1 }
+    if wheel < 2 { return 2 }
+    3
+}
+
+test "the chime lock has one opening sequence and rejects stray buttons" {
+    assert game_lock_try(0, 0, 1) == 0
+    assert game_lock_try(9999, 1, 3) == 0
+    assert game_lock_try(1, 10, 0) == 0
+    assert game_lock_try(0, 2, 1) == 2
+    assert game_lock_try(1, 3, 2) == 2
+    assert game_lock_try(2, 3, 3) == 1
+    assert game_lock_try(2, 4, 1) == 3
+}

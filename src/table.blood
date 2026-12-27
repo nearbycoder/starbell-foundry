@@ -1,0 +1,232 @@
+namespace sim
+
+// One wasm allocation per table. Fields are 64-bit and arranged in C order.
+// tools/bindings.mjs builds the host's read-only view directly from these records.
+// All positions are in cabinet units (600 × 960), time in seconds.
+pub const DT: f64 = 0.004166666666666667
+pub const CX: f64 = 276.0
+pub const BALL_R: f64 = 13.0
+pub const LEFT_AXLE: f64 = 145.0
+pub const RIGHT_AXLE: f64 = 407.0
+pub const AXLE_Y: f64 = 783.0
+pub const PI: f64 = 3.141592653589793
+pub const CAP: f64 = 999999999999.0
+
+// States: 0 empty, 1 rolling, 2 plunger rail, 3 orbit, 4 cooling,
+// 5/6 cradled by the left or right bat, 7 guided cast, 8 called bell.
+@repr(C)
+pub struct Ball {
+    mode: u64 = 0
+    x: f64 = 552.0
+    y: f64 = 800.0
+    vx: f64 = 0.0
+    vy: f64 = 0.0
+    timer: f64 = 0.0
+    origin_x: f64 = 0.0
+    origin_y: f64 = 0.0
+    spin: f64 = 0.0
+    power: f64 = 0.0
+    dir: f64 = 1.0
+    cool: f64 = 0.0
+    hit_lock: f64 = 0.0
+    flip_lock: f64 = 0.0
+    lane_lock: f64 = 0.0
+    orbit_lock: f64 = 0.0
+    idle: f64 = 0.0
+    loops: u64 = 0
+    aim: u64 = 0
+}
+
+@repr(C) @derive(Copy)
+pub struct Post {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    r: f64 = 0.0
+    kind: u64 = 0
+    lit: f64 = 0.0
+}
+
+@repr(C) @derive(Copy)
+pub struct Rail {
+    ax: f64 = 0.0
+    ay: f64 = 0.0
+    bx: f64 = 0.0
+    by: f64 = 0.0
+    r: f64 = 0.0
+    kind: u64 = 0
+}
+
+@repr(C) @derive(Copy)
+pub struct Signal {
+    kind: u64 = 0
+    x: f64 = 0.0
+    y: f64 = 0.0
+    value: f64 = 0.0
+    which: u64 = 0
+}
+
+@repr(C)
+pub struct Table {
+    version: u64 = 1
+    clock: f64 = 0.0
+    seed: u64 = 8271
+    // 0 story, 1 concert, 2 curtain call, 3 free forge or remix.
+    mode: u64 = 0
+    district: u64 = 0
+    bells: u64 = 0
+    encore: u64 = 0
+    won: u64 = 0
+    // Free forge contract, regional record and per-shift tally.
+    remix: u64 = 0
+    medals: u64 = 0
+    best: [f64; 6] = [0.0; 6]
+    contract: u64 = 0
+    race_time: f64 = 0.0
+    records: [f64; 6] = [0.0; 6]
+    // Index of the Crown Works bell lit in the remix.
+    beacon: u64 = 0
+    order: u64 = 0
+    // 0 tidewheel, 1 salamander, 2 pendulum drive, 3 planet gear.
+    drive: u64 = 0
+    tension: u64 = 0
+    bank_run: u64 = 0
+    parked: u64 = 0
+    blueprint: u64 = 104
+    run_score: f64 = 0.0
+    score: f64 = 0.0
+    highest: u64 = 0
+    hits: u64 = 0
+    launches: u64 = 0
+    drains: u64 = 0
+    orbits: u64 = 0
+    splits: u64 = 0
+    jackpots: u64 = 0
+    pours: u64 = 0
+    strikes: u64 = 0
+    rescues: u64 = 0
+    earned: f64 = 0.0
+    ingots: f64 = 0.0
+    ore: f64 = 0.0
+    poured: u64 = 0
+    progress: f64 = 0.0
+    // Installed parts and preferences. Rigs can be changed while docked.
+    parts: [u64; 104] = [0; 104]
+    rigs: [u64; 3] = [0; 3]
+    layout: u64 = 0
+    tactic: u64 = 0
+    auto: u64 = 1
+    guide: u64 = 1
+    // Transient scoring.
+    heat: f64 = 0.0
+    pot: f64 = 0.0
+    marks: u64 = 0
+    forge_time: f64 = 0.0
+    ripe_time: f64 = 0.0
+    fired: u64 = 0
+    chain: u64 = 0
+    chain_time: f64 = 0.0
+    last_hit: u64 = 99
+    runes: u64 = 0
+    pair: u64 = 0
+    surge: f64 = 0.0
+    shield: u64 = 0
+    stars: u64 = 0
+    vault: f64 = 0.0
+    saves: f64 = 0.0
+    post_time: f64 = 0.0
+    nudge: f64 = 0.0
+    catches: u64 = 0
+    split_time: f64 = 0.0
+    orbit_time: f64 = 0.0
+    combo_lock: f64 = 0.0
+    lane: u64 = 0
+    // Apprentice movement and idle production.
+    hammer: f64 = 0.0
+    feeder: f64 = 0.0
+    wind: f64 = 0.0
+    // Spring, flippers and controls.
+    held: u64 = 0
+    pull: f64 = 0.0
+    wait: f64 = 0.0
+    skill: u64 = 0
+    angles: [f64; 2] = [0.0; 2]
+    pulse: [f64; 2] = [0.0; 2]
+    ai_cool: [f64; 2] = [0.0; 2]
+    // Concert. A note can only be completed when the matching bell rings.
+    note: u64 = 0
+    beat: f64 = 0.0
+    cue: f64 = 0.0
+    call: u64 = 0
+    // Collision geometry, also read by the renderer.
+    active: u64 = 0
+    balls: [Ball; 4] = [Ball {}, Ball {}, Ball {}, Ball {}]
+    posts: [Post; 12] = [Post {}; 12]
+    post_count: u64 = 0
+    rails: [Rail; 32] = [Rail {}; 32]
+    rail_count: u64 = 0
+    serial: u64 = 0
+    signals: [Signal; 64] = [Signal {}; 64]
+}
+
+// Signal protocol, shared with the web client.
+pub const EV_SHOOT: u64 = 1
+pub const EV_FLIP: u64 = 2
+pub const EV_BUMP: u64 = 3
+pub const EV_SLING: u64 = 4
+pub const EV_POUR: u64 = 5
+pub const EV_BURN: u64 = 6
+pub const EV_BELL: u64 = 7
+pub const EV_COIL: u64 = 8
+pub const EV_SPLIT: u64 = 9
+pub const EV_JACK: u64 = 10
+pub const EV_SAVE: u64 = 11
+pub const EV_DRAIN: u64 = 12
+pub const EV_NUDGE: u64 = 13
+pub const EV_HAMMER: u64 = 14
+pub const EV_BUY: u64 = 15
+pub const EV_DISTRICT: u64 = 16
+pub const EV_RING: u64 = 17
+pub const EV_FINALE: u64 = 18
+pub const EV_CHORD: u64 = 19
+pub const EV_CRADLE: u64 = 20
+pub const EV_COMBO: u64 = 21
+pub const EV_PRIZE: u64 = 22
+pub const EV_MEDAL: u64 = 23
+pub const EV_DUCT: u64 = 24
+pub const EV_SKILL: u64 = 25
+pub const EV_MAGNET: u64 = 26
+pub const EV_READY: u64 = 27
+pub const EV_POST: u64 = 28
+pub const EV_CLASH: u64 = 29
+pub const EV_DRIVE: u64 = 30
+pub const EV_ORDER: u64 = 31
+pub const EV_REMIX: u64 = 32
+
+pub fn emit(mut t: Table, kind: u64, x: f64, y: f64, value: f64, which: u64) {
+    t.signals[t.serial % 64] = Signal { kind, x, y, value, which }
+    t.serial += 1
+}
+
+pub fn lower(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+pub fn upper(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+pub fn bound(x: f64, lo: f64, hi: f64) -> f64 { lower(upper(x, lo), hi) }
+pub fn decay(x: f64, dt: f64) -> f64 { upper(0.0, x - dt) }
+pub fn sq(x: f64) -> f64 { x * x }
+pub fn mag(x: f64, y: f64) -> f64 { (x * x + y * y).sqrt() }
+pub fn mix(a: f64, b: f64, u: f64) -> f64 { a + (b - a) * u }
+pub fn random(mut t: Table) -> f64 {
+    t.seed = (48271 * t.seed) % 2147483647
+    t.seed.to_f64() / 2147483647.0
+}
+
+pub fn has(t: Table, part: u64) -> bool { t.parts[part] > 0 }
+pub fn rank(t: Table, part: u64) -> f64 { t.parts[part].to_f64() }
+// The concert disengages the clutch, even if the player has a pending
+// order for a new clockwork part. Preserve their setting for free forge.
+pub fn clockwork(t: Table) -> bool { t.auto == 1 && (t.mode == 0 || t.mode == 3) }
+pub fn live(t: Table, part: u64) -> bool { clockwork(t) && has(t, part) }
+pub fn sign_side(i: u64) -> f64 { if i == 0 { 1.0 } else { -1.0 } }
+pub fn axle(i: u64) -> f64 { if i == 0 { LEFT_AXLE } else { RIGHT_AXLE } }
+
+@export("game_size")
+pub fn game_size() -> u32 { std.mem.size_of<Table>().to_u32() }

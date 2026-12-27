@@ -1,0 +1,29 @@
+{
+  "title": "Starbell Foundry",
+  "slug": "starbell-foundry",
+  "play": "play/",
+  "repo": "https://github.com/nearbycoder/starbell-foundry",
+  "cover": "art/aurora.webp",
+  "screenshots": [
+    "media/low-quay.webp",
+    "media/workshop.webp",
+    "media/kiln-row.webp",
+    "media/gardens.webp",
+    "media/cable.webp",
+    "media/observatory.webp",
+    "media/crown.webp",
+    "media/concert.webp"
+  ],
+  "trailer": "media/starbell-720.mp4",
+  "trailerHD": "media/starbell.mp4",
+  "poster": "media/poster.jpg",
+  "captions": "media/starbell.vtt",
+  "transcript": "media/transcript.txt",
+  "voice": "audio/welcome.mp3",
+  "voiceText": "Pull the spring. Let’s see what kind of star we’ve caught.",
+  "voiceName": "Iona",
+  "wasm": "play/game.wasm",
+  "upgradeCount": 96,
+  "upgrades": "upgrades.json",
+  "tagline": "Catch a star. Cast a bell. Wake the city."
+}

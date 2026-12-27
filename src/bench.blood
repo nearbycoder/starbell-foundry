@@ -1,0 +1,104 @@
+namespace sim
+
+// The workshop can run a short demonstration with the customer's current
+// bells, power train and fittings. Each quotation uses a separate Table.
+// This never spends the wallet, emits a live signal or consumes a random draw.
+priv fn quote(mut sample: Table, part: u64) -> f64 {
+    if part == APPRENTICE || part == TWIN_DIE || part == BACKBEAT || part == RING_DIE || part == ALLOY || part == M_FORGE || part == M_AUTO {
+        sample.ore = 4.0
+        sample.strikes = 3
+        sample.chain = 4
+        hammer(mut sample, false)
+        return sample.ingots
+    }
+    if part == FILED_FACE || part == HEART || part == GLOW || part == M_FIRE || part == DUET || part == M_DUET || part == BEATER || part == TWO_TONE || part == FOURTH {
+        sample.active = if part == DUET || part == M_DUET { 2 } else { 1 }
+        sample.heat = if part == GLOW || part == M_FIRE { 75.0 } else { 0.0 }
+        sample.lane = 0
+        sample.last_hit = 1
+        sample.chain = 4
+        return (strike_value(sample, 0) * factor(sample)).floor()
+    }
+    if part == BLAST_WHEEL { return hammer_period(sample) }
+    if part == SIEVE || part == SCOOP || part == BOILER || part == GHOST || part == ECHO_DIE {
+        sample.ore = if part == ECHO_DIE { 6.0 } else { 0.0 }
+        if part == ECHO_DIE {
+            sample.hits = 2
+            bump(mut sample, 0, CX, 310.0)
+            return sample.strikes.to_f64()
+        }
+        let elapsed = if part == GHOST || part == BOILER { 12.0 } else { 1.0 }
+        workshop(mut sample, elapsed, true)
+        if part == GHOST { return sample.ingots }
+        return sample.ore
+    }
+    if part == PRIMER || part == APRON || part == GATE || part == OILER {
+        spring(mut sample, 0.55, true, false)
+        if part == PRIMER { return sample.heat }
+        if part == APRON { return sample.saves }
+        if part == GATE { return sample.post_time }
+        return sample.ingots
+    }
+    if part == FIREBRICK || part == RED_GATE || part == PRISM || part == SPARK_TAP {
+        if has(sample, RED_GATE) && part != PRISM { sample.rigs[0] = 1 }
+        if has(sample, PRISM) && part == PRISM { sample.rigs[0] = 3 }
+        bump(mut sample, 0, CX, 310.0)
+        if part == PRISM || part == SPARK_TAP { return sample.stars.to_f64() }
+        return sample.heat
+    }
+    if part == BLUE_SAND || part == MINT || part == M_BANK || part == TRIPLET || part == LONG_FIRE || part == BLOOM || part == QUENCH || part == MINT_RUN {
+        sample.ore = 150.0
+        sample.pot = 100.0
+        sample.fired = if part == LONG_FIRE { 3 } else { 0 }
+        sample.pours = 2
+        sample.ripe_time = 2.0
+        if part == BLOOM || part == QUENCH || part == MINT_RUN {
+            cash(mut sample, CX, 140.0)
+            if part == QUENCH { return sample.post_time }
+            if part == MINT_RUN { return sample.surge }
+            return sample.pot
+        }
+        return (casting_price(sample) * factor(sample)).floor()
+    }
+    if part == SHALLOW { return needed(sample).to_f64() }
+    if part == BELL_LIP { return mouth(sample) }
+    if part == LONG_SHIFT { return offline_cap(sample) / 3600.0 }
+    if part == WINDING { return skill_width(sample) }
+    if part == GYRO { return nudge_delay(sample) }
+    if part == FARE || part == SWITCHBACK || part == NET || part == M_ORBIT {
+        sample.orbits = 1
+        let b = Ball { mode: 3, timer: 1.15 }
+        ride(mut sample, mut b)
+        if part == NET { return sample.saves }
+        return sample.ingots
+    }
+    if part == TWO_FORK { return split_goal(sample).to_f64() }
+    if part == TRIDENT || part == QUARTET { return capacity(sample).to_f64() }
+    if part == LONG_BATS { return flip_length(sample) }
+    if part == M_FLIP || part == WAGES || part == EDGE {
+        configure(mut sample)
+        let b = Ball { x: 214.0, y: 714.0 }
+        bat_shot(mut sample, mut b, 0, 0.83, part != WAGES, false)
+        return sample.ingots
+    }
+    if part == BREATH { return chain_limit(sample) }
+    if part == OVERTONE || part == M_BELL || part == SUSTAIN {
+        sample.chain = 8
+        sample.vault = 50.0
+        jackpot(mut sample, CX, 477.0)
+        if part == SUSTAIN { return sample.vault.floor() }
+        return sample.ingots
+    }
+    -1.0
+}
+
+@export("game_preview")
+pub fn game_preview(t: Table, id: u32, fitting: u32) -> f64 {
+    let part = id.to_u64()
+    if part >= 104 { return -1.0 }
+    let sample = Table { parts: t.parts, bells: t.bells, drive: t.drive, medals: t.medals, district: t.district }
+    if fitting == 1 && sample.parts[part] < maximum(part) {
+        sample.parts[part] += 1
+    }
+    quote(mut sample, part)
+}
