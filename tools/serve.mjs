@@ -3,7 +3,7 @@ import {createReadStream,statSync} from 'node:fs'
 import {extname,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../docs/',import.meta.url))
-const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',wasm:'application/wasm',mp4:'video/mp4',vtt:'text/vtt',mp3:'audio/mpeg',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml',json:'application/json',txt:'text/plain; charset=utf-8',jpg:'image/jpeg'}
+const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',wasm:'application/wasm',mp4:'video/mp4',vtt:'text/vtt',mp3:'audio/mpeg',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml',json:'application/json',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8',jpg:'image/jpeg'}
 const base='/starbell-foundry'
 export function serve(port=0){
   const server=createServer((req,res)=>{
