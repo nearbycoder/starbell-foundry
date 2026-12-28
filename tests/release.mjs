@@ -123,8 +123,8 @@ const local=process.env.SITE?null:await serve()
 const root=process.env.SITE||local.addr
 const mime={
   '.js':/(java|ecma)script/,'.css':/text\/css/,'.html':/text\/html/,
-  '.json':/application\/json/,'.wasm':/application\/wasm/,'.mp3':/audio\/(mpeg|mp3)/,
-  '.mp4':/video\/mp4/,'.vtt':/text\/vtt/,'.webp':/image\/webp/,'.jpg':/image\/jpeg/,
+  '.json':/application\/json/,'.webmanifest':/application\/manifest\+json/,'.wasm':/application\/wasm/,'.mp3':/audio\/(mpeg|mp3)/,
+  '.mp4':/video\/mp4/,'.vtt':/text\/vtt/,'.webp':/image\/webp/,'.png':/image\/png/,'.jpg':/image\/jpeg/,
   '.svg':/image\/svg\+xml/,'.txt':/text\/plain/,'.woff2':/font/
 }
 assert(root.endsWith('/'))
