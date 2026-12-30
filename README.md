@@ -8,7 +8,7 @@
 
 The last bell foundry is a pinball machine. Iona needs a bellmaker for the morning shift. Pull the spring, aim a molten star into the bumpers and choose when to let it cool. Each bell you hang adds a physical target to the table and wakes another part of the city.
 
-A free, single-player browser game by [nearbycoder](https://github.com/nearbycoder). No account, analytics or external assets. [Support the project](https://buymeacoffee.com/nearbycoder).
+A free, single-player browser game by [nearbycoder](https://github.com/nearbycoder). No external assets. No accounts, cookies or player tracking. The website counts visitors, page views and play clicks anonymously. [Support the project](https://buymeacoffee.com/nearbycoder).
 
 ## Your first shift
 

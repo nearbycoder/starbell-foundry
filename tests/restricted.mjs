@@ -1,5 +1,6 @@
 // A privacy-restricted phone can still play, read speech and take a save
-// home. No resource should leave this project's path on the way.
+// home. No resource should leave this project's path on the way, except the
+// homepage's anonymous counter.
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -16,7 +17,7 @@ try{
   page.on('pageerror',error=>errors.push(error.message))
   page.on('request',r=>{
     if(r.url().startsWith('blob:')||r.url().startsWith('data:'))return
-    if(!r.url().startsWith(root))outside.push(new URL(r.url()).host)
+    if(!r.url().startsWith(root)&&!r.url().startsWith('https://app.bloodhog.com/'))outside.push(new URL(r.url()).host)
     requests.add(r.url())
   })
   await page.addInitScript(()=>{
