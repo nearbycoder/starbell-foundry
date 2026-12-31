@@ -27,7 +27,7 @@ npm run qa:campaign
 
 ## Simulation and saves
 
-Release checks on Linux with Blood 0.0.24 and Node 26 passed the 23 native tests, compiler check, lint and 16 Node tests. The ABI check found a 6,808-byte table and zero host imports. Simulation runs at 240 steps per second.
+Release checks on Linux with Blood 0.0.28 and Node 26 passed the 23 native tests, compiler check, lint and 16 Node tests. The ABI check found a 6,808-byte table and zero host imports. Simulation runs at 240 steps per second.
 
 - [Native scenarios](src/features.blood) isolate effects and interactions across the 96 named parts and eight repeatable tracks. [Machine tests](tests/machine.test.mjs) check the catalogue against the upgrade feed, voluntary purchases, prices, rigging, refunds, concert input, remixes and trial previews. The preview runs on a copy of the machine.
 - A sweep of 1,000 drag positions on each of the three opening layouts, with aim assist on and off, checked that every release pays ore and ingots from a real bumper within one second. Other checks cover a quick tap, the skill band, a saved ball, nudge timing, matched aim lines and deterministic replay.

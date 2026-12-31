@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BLOOD="${BLOOD:-$HOME/.blood/toolchains/v0.0.24/blood}"
+BLOOD="${BLOOD:-$HOME/.blood/toolchains/v0.0.28/blood}"
 if [[ ! -x "$BLOOD" ]]; then BLOOD=$(command -v blood); fi
-"$BLOOD" --version | grep -F "blood 0.0.24 "
+"$BLOOD" --version | grep -F "blood 0.0.28 "
 # Blood requires the object cache to live outside of the checkout.
 if [[ -z "${STARBELL_CACHE:-}" ]]; then
   STARBELL_CACHE=$(mktemp -d "${TMPDIR:-/tmp}/starbell.XXXXXXXX")

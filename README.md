@@ -77,7 +77,7 @@ Open [the local homepage](http://127.0.0.1:43827/starbell-foundry/) or [the game
 
 ## Rebuild from source
 
-The simulation is written in [Blood](https://blood-lang.org/) v0.0.24 and compiled into a freestanding WebAssembly library with zero imports. Use Bash, Node.js 22 or newer, [Blood v0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Clang and a WebAssembly linker. Tested on Linux with Node.js 26. Point `BLOOD` at the compiler if it is outside the default toolchain directory and PATH. `BLOOD_CC` and `BLOOD_WASM_LD` can select the LLVM tools.
+The simulation is written in [Blood](https://blood-lang.org/) v0.0.28 and compiled into a freestanding WebAssembly library with zero imports. Use Bash, Node.js 22 or newer, [Blood v0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), Clang and a WebAssembly linker. Tested on Linux with Node.js 26. Point `BLOOD` at the compiler if it is outside the default toolchain directory and PATH. `BLOOD_CC` and `BLOOD_WASM_LD` can select the LLVM tools.
 
 ```sh
 npm run build

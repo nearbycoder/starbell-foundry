@@ -26,7 +26,7 @@ When reusing media, credit nearbycoder, link the source and license, and identif
 
 ## Dependencies
 
-- [Blood](https://github.com/anomalyco/blood) v0.0.24 by Anomaly compiles the simulation to freestanding WebAssembly. See the bundled [MIT license](LICENSES/Blood/LICENSE), [third-party notices](LICENSES/Blood/THIRD-PARTY-NOTICES.md) and [Unicode license](LICENSES/Blood/UNICODE-LICENSE.txt) from that toolchain.
+- [Blood](https://github.com/anomalyco/blood) v0.0.28 by Anomaly compiles the simulation to freestanding WebAssembly. See the bundled [MIT license](LICENSES/Blood/LICENSE), [third-party notices](LICENSES/Blood/THIRD-PARTY-NOTICES.md) and [Unicode license](LICENSES/Blood/UNICODE-LICENSE.txt) from that toolchain.
 - [Barlow](https://github.com/jpt/barlow) by Jeremy Tribby and the Barlow Project Authors, 2017. Latin weights 500, 600 and 700 from Fontsource Barlow 6.0.1, under the [SIL Open Font License 1.1](docs/fonts/Barlow-OFL.txt).
 - [Cinzel](https://github.com/NDISCOVER/Cinzel) by Natanael Gama and the Cinzel Project Authors, 2020. Latin variable weight from Fontsource Variable Cinzel 6.0.0, under the [SIL Open Font License 1.1](docs/fonts/Cinzel-OFL.txt).
 - Development and production tools include Node.js, Playwright, axe-core, FFmpeg and ImageMagick. Their executables and browser binaries are separate from the site. See the [dependency lockfile](package-lock.json) and [production guide](studio/README.md).
